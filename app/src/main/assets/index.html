@@ -13,7 +13,7 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
   h1,h2,h3{margin:0 0 .5rem}
-  button{font-family:inherit;cursor:pointer;border:none;border-radius:.6rem;padding:.6rem 1rem;font-weight:600}
+  button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit;cursor:pointer;border:none;border-radius:.6rem;padding:.6rem 1rem;font-weight:600}
   .btn-main{background:var(--gold);color:#20240a}
   .btn-main:disabled{opacity:.35;cursor:not-allowed}
   .btn-sec{background:var(--panel2);color:var(--text)}
@@ -39,7 +39,7 @@
   .mode-card{display:block;width:100%;text-align:left;background:var(--panel);padding:1rem;border-radius:.8rem;margin-bottom:.6rem;color:var(--text)}
   .mode-card b{display:block;margin-bottom:.2rem}
   .mode-card span{color:var(--muted);font-size:.85rem}
-  .code-display{font-size:2rem;font-weight:800;letter-spacing:.3rem;text-align:center;background:var(--panel2);border-radius:.6rem;padding:.6rem;margin:.6rem 0}
+  .code-display{justify-content:center;font-size:2rem;font-weight:800;letter-spacing:.3rem;text-align:center;background:var(--panel2);border-radius:.6rem;padding:.6rem;margin:.6rem 0}
   .friend-row{display:flex;align-items:center;gap:.6rem;background:var(--panel);padding:.5rem .7rem;border-radius:.6rem;margin-bottom:.4rem}
   .friend-av{width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
   .friend-name{font-size:.9rem}
@@ -77,6 +77,21 @@
   #confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}
   .settings-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:.7rem .9rem;border-radius:.6rem;margin-bottom:.5rem}
 
+  /* ── Menu ── */
+  .mode-card.primary{background:var(--gold);color:#20240a}
+  .mode-card.primary span{color:#4d4a1c}
+  .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem}
+  .menu-grid .mode-card{margin:0;height:100%}
+  .menu-small .mode-card{padding:.75rem 1rem}
+  .menu-small .mode-card b{margin:0}
+  .menu-title{color:var(--muted);font-size:.75rem;margin:.9rem 0 .4rem}
+  #lang-btn{position:absolute;top:.9rem;right:max(1rem,calc(50vw - 344px));z-index:20;background:var(--panel);width:2.5rem;height:2.5rem;padding:0;border-radius:50%;font-size:1.1rem}
+  #cr-lang-menu{top:3.7rem;bottom:auto!important;max-height:80vh;overflow-y:auto}
+  .back-link{text-align:left;padding:.7rem .5rem}
+  #toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);background:#fff;color:#14182b;padding:.7rem 1.1rem;border-radius:.7rem;font-size:.9rem;font-weight:600;z-index:950;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw;text-align:center}
+  #toast.on{opacity:1}
+  .result-total{font-size:.75rem;opacity:.75;font-weight:400}
+
   /* ── Écran des règles ── */
   .rules-h3{color:var(--gold);font-size:1rem;margin:1.1rem 0 .4rem}
   .rules-p{font-size:.88rem;line-height:1.55;color:var(--text);margin:.3rem 0}
@@ -113,22 +128,27 @@
   .toggle-human.is-human{background:var(--ok);color:#fff}
 
   /* ── Jeu ── */
-  #game-screen{max-width:900px}
-  .scoreboard{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
-  .score-chip{background:var(--panel);padding:.35rem .7rem;border-radius:2rem;font-size:.8rem;color:var(--muted)}
+  #game-screen{max-width:900px;padding:.5rem .7rem}
+  #game-screen.active{display:flex;flex-direction:column;gap:.4rem;height:100vh;height:100dvh;overflow:hidden}
+  .game-top{display:flex;align-items:center;gap:.5rem;flex-shrink:0;min-width:0}
+  .icon-btn{background:var(--panel2);color:var(--text);width:2.5rem;height:2.5rem;padding:0;font-size:1.1rem;flex-shrink:0}
+  .round-label{color:var(--muted);font-size:.68rem;line-height:1.2;width:min-content;text-align:center;flex-shrink:0}
+  .scoreboard{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+  .scoreboard::-webkit-scrollbar{display:none}
+  .score-chip{white-space:nowrap;flex-shrink:0;background:var(--panel);padding:.35rem .6rem;border-radius:2rem;font-size:.75rem;color:var(--muted)}
   .score-chip.cur{background:var(--gold);color:#20240a;font-weight:700}
-  .round-label{color:var(--muted);font-size:.85rem;margin-bottom:.6rem}
 
-  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.6rem}
-  .board .card{aspect-ratio:2/3;font-size:1.15rem;width:82%;justify-self:center}
-  .board .card.empty{background:transparent;border:2px dashed #333a5c;box-shadow:none}
+  .board{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(4,auto);grid-auto-rows:min-content;
+    gap:var(--bgap);justify-content:space-evenly;align-content:center;--bgap:.4rem}
+  .board .card{width:var(--bw,4rem);height:calc(var(--bw,4rem)*1.5);font-size:calc(var(--bw,4rem)*.36)}
+  .board .card.empty{background:transparent;border:2px dashed #4a5486;box-shadow:none}
 
   .card{
     border-radius:.5rem;display:flex;align-items:center;justify-content:center;
     font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);user-select:none;position:relative;
     transition:transform .12s;
   }
-  .card.clickable{cursor:pointer}
+  .card.clickable{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .card.clickable:active{transform:scale(.94)}
   .card.selected{outline:3px solid var(--gold);transform:translateY(-6px)}
   .card.back{background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAFuAQQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9SLid0ZYoVDTMMjd0Uep/w71ENMjcZuGe5fuZG4/BRwKdYkSiafqZHIH+6pKgfoT+NWqAKZ0izP8Ay7IfzoGkWY/5dk/KvPfiB+0x8M/hfqTad4j8XWVnqKffs4Q9xLH/AL6xhiv/AALFcif26vgoOvjAn/uHXP8A8brkli8PB8sqiT9UfQUOHs4xNNVaGDqSi9moSafo0j3D+yLL/n2Sl/smzH/Lsn5V4Yf27fgp/wBDc/8A4Lbn/wCN00/t4fBQf8zZIfpptz/8bqfr2F/5+x+9G/8Aqtn3/QDV/wDBcv8AI91/sqz/AOfdPyo/smz/AOfZPyrwg/t5/BUf8zTMfpplz/8AEUw/t7/BVf8AmZrk/TTLn/4il9ewv/P2P3or/VXPv+gGr/4Ll/ke9f2TZg/8eyflSf2RZf8APtH+VeAt+358Fh/zMd2fppdx/wDEU0/t/wDwYHTxBen6aVcf/E0vr+E/5+x+9Ff6p5+/+YGr/wCAS/yPoD+x7L/n2j/Kj+yLIf8ALtH+VfPp/wCCgXwZHTXL8/TS5/8A4mmn/goJ8Gh01nUT/wBwub/Cj6/hP+fsfvRX+qPEH/QDV/8AAJf5H0L/AGTZ/wDPtH+VH9k2Y/5dk/Kvnc/8FCPg4P8AmK6n/wCCuWk/4eE/Bz/oKap/4LJaX9oYT/n6vvQ/9UeIP+gGp/4BL/I+if7Ks/8An2T8qP7Js/8An2j/ACr52/4eE/B3/oKap/4K5KT/AIeFfB3/AKCeq/8Agrko/tDCf8/V96D/AFQ4g/6Aan/gD/yPor+ybP8A59o/yo/sqz/59o/yr51/4eF/B3/oJar/AOCySj/h4V8HR/zEtV/8FklH9oYT/n6vvD/VDiD/AKAan/gD/wAj6K/sqz/59o/yo/smz/59o/yr50/4eF/B3/oJar/4LJKP+HhfweP/ADEdV/8ABZJR/aGE/wCfq+8P9UOIP+gGp/4A/wDI+izpNmf+XaM/hQdJs/8An2j/ACr50/4eF/B3/oJar/4LJKD/AMFC/g9/0EdVP/cMko/tDCf8/V94/wDVDiD/AKAan/gD/wAj6LOk2Z620Z/Cj+yLL/n2j/KvnP8A4eGfB3/oIar/AOCyT/Gj/h4Z8Hsf8hDVf/BY/wDjR/aGE/5+r7xf6ocQf9ANT/wB/wCR9F/2TZf8+0f5Uv8AZNn/AM+0f5V86D/goZ8Hv+ghqw/7hkn+NJ/w8M+D3/QQ1b/wWP8A40f2hhP+fq+8f+qHEH/QDU/8Af8AkfRh0qz/AOfaP8qP7Jsv+faP8q+c/wDh4X8Hv+ghq3/gsf8Axo/4eGfB7/oIat/4LH/xo/tDCf8AP1feH+qHEH/QDU/8Af8AkfRn9k2Y/wCXaP8AKj+yrT/n2j/KvnP/AIeGfB7/AKCGrf8Agsf/ABp0f/BQr4Os6htT1SNScFm0yTA9+Mmj+0MJ/wA/V94v9UOIP+gGp/4A/wDI+iv7Ks+1ugPqMg0GOSy+ZHeaAdY3O5lHqp6n6H8KxvAfxG8NfE7Q01jwvrNrrOnsdplt25Rv7rqcMjezAGukrujKM1zRd0fL1qNTD1HSrRcZLRpqzT80xFYOoZSGUjIIPBFFU4p0tGlhIO1XJTHYEA4/MmiqMR2lDFin+8//AKG1eJ/tnfGW9+DPwYurvSJjb65qs66bZTr96EsrM8g91RWwexIPava9JObBP95//Q2r4/8A+CnX/JMfCH/YZf8A9J3rzsxqSpYSpOG9j7Pg3B0cfxBhMPiI80HLVdHZN2flpqfnRPPJczSTTSPLLIxd3dizMxOSST1PvUeTSHnrSZr8oP8AQBWWiHZyaDTRS0AJmg0Gk6UCGnrS0UUEh1ozRSUABooo70wDFFLR9KAEHFKaSloAKSilFABikxS0UgGkUoFGOaWmKwYzSYoooGHXmlNHSikAnSjp160tFMD1z9l74x6j8Gvi5o2pQXMg0q9njs9TtQ3yTQOwUkj+8hO5T1BGOhNfscDxX4RaJxrVgf8Ap4j/APQxX7txf6tfpX3PDtSUqdSDeia/G/8Akfyv4x4SjSxeExUI2nOMk335XG1/S7+XoZd6M3cn4fyFFF6M3cn4fyFFfXH87lzSv+PFP95//QzXx7/wU8P/ABbLwh/2GH/9J3r7C0r/AI8U/wB5/wD0M18d/wDBT0/8W08H/wDYYf8A9EPXlZr/ALlU9P1R+gcA/wDJTYP/ABP/ANJZ+c2aaaAaD+Vflh/eQZozRQTigAJpKWkoEFBoooEA5ooooAKKKKYBSZoooAKX0oooAKSl70h5oAX6UUUnegBc0UZopAHekFLRTAKKKKQBRj8KKKALuinGsWJ/6eI//QxX7txcxr9K/CTRjjVrL/rvH/6EK/duLmJPpX2vDm1X5fqfzJ4z/HgPSp/7YZt62LqT8P5Cikvf+PuT8P5Civsz+ai3pX/Hin+8/wD6Ga+O/wDgp7/yTXwf/wBheT/0Q1fYmlHNin+8/wD6Ga+Of+Cnp/4tx4NH/UWk/wDRDV5Oa/7lU9P1R+gcAf8AJTYP/E//AEln5zAUUA0hr8tP7yFzRSZpRQIQUe9LSGgBRSdKKKBBnmkoxmimIWikzQPegYYoPtTgMn0rrY/h7d6naaJd6KJtVttRZYJHWEj7PcbsPG+CcAAhgxwCD2walyUdzCrXp0EnUdr/APDnI4o6mvT/ABb8J5rPx9rFs0LaV4et43vft0cReKKALkBcn5m3fLtznJrzBhtJ9KmE4zV4mWGxdLFRU6Tvon9/6+QlLSZpDWh13Fpe9JRigANKKQ0CgYtHSiikAUUUlMAzRR3ooAu6P/yFrL/rvH/6EK/duH/Up9K/CPSTjVbI/wDTeP8A9CFfu7D/AKlPoK+04c2q/L9T+ZPGb4sB6VP/AGwzb0D7VJ+H8hRTb44u5Pw/kKK+zP5qLelf8eKf7z/+hGvjn/gp7/yTrwZz/wAxaX/0Q1fY+lf8eKfVv/QjXxv/AMFPTj4e+DB/1Fpf/RBryc1/3Kp6fqj9B4A/5KbB/wCJ/wDpMj86KTvS0Gvy0/vESijtRQSLSUfrQOaYGr4Y8NX/AIu1mHS9NjSW8mDFFdwgIUEnk8dBXbt+zt42H/Lhbf8AgZH/AI1y3gDxi3gTxRa6ylot60Cuvku5QHcpXqAema+kvhT8YJviTqWoW0mlR2C2sKyhknMm7LYxyBiuHEVKtP3oLQ+TzrG5lgW6uGhF0kldve9/VPt0PFP+GefGo62VsP8At8j/AMa4zxV4U1Dwdq7abqcaRXSIsjLHIHGGGRyK+ovi18V5PhtNpaR6ZHf/AGxZGJkmMezaVHYHOd1edfDxYvjN8VLrxBqenRw2dhbxM1oHMiPIPlj3ZHI4LEewqKdeo4+0qL3ThwOcY+VF43GQXsUm01u3eyW73emxwnhX4L+K/Ftql1bWAtbOQZS4vX8pXHqB94j3xitfVf2dPF2mwGSFLPUWAz5dtP8AP+AYDNe9/FP4nWPw202CaSA3l9dErBbK20HbjLMeyjIHTvXJfDX4/wAHjHX4dK1PTk064uTst5opS6M/ZGBGQT2PrWXt8RKPtIx0OCOcZziKTxlGkvZq/wBy363dvI+aL+wudLuZba8hktbiI7ZIZVKup9CD0r2nwV4X+KHhPw3Pa6BbWlvFfslz55njaQAoMbdxwMjGeM8V1/7Rvgy11nww+vRxY1DTtu+RRzJCTgq3rtJBHpyO9YPg79oS61PVtC0NdCt4o5pILMzfaGJA4TdjH44rSVWVampQin3udlbMcRmmBjWw1KMkm+dS1StZrqrkWoeHfi7rHh+90fVEtr21uwoZ5p4hImGB4ZSOuMcg15j4u+Fmv+CdOivtUggjt5ZRCpjnVzuIJ6D2Br6v8d+Jv+EP8Kajq4t1untVVhEzFQ2WC9R9a+Z/iV8Ybj4h6Rb2D6XDYpFOJ98czOSQpGMED1qcNUqTfuxSjfWxz5HjMfiJc1KlCNLm96ytrZdL+nQ4fRNFu/EOr2um2MXm3dy/lxpnAJ9z2GMnNdjqnwL8XaRpl3f3NlB9ntommk8u5Rm2gZJAB54ruf2ZfCIee/8AElxHlYwbS13D+I8yMPoML/wI17vFfWmoS3tqHjma3YRXEPXaWQNtP1VqdfFSp1OWC0W5rmvENfCYt0cPFOMbc11/wfNL1PhDIzjrXV+Dvhprvjq2up9KghkitnVJDLOseCQSMZ69Kr/EPwq3gzxhqOmAHyY5N8DH+KJuUP5HH1Br2j9lz5tD8QZ/5+Yf/QGrqrVeWl7SHke/mWYyw+X/AFzD2d+Vq+1m0eIeL/Bup+CNSjsdUjjjuJIhMoikDjaSQOR7g1h165+0yMePLL/sHp/6G9eSYrSlJzgpPqd2XYieLwlOvU3kruwlLRSVqekFGO9LQaBiZzQaXoKSgC3pf/ITs/8ArtH/AOhCv3dg/wBRH/uivwi0v/kJ2f8A13T/ANCFfu7B/qI/90V9pw5tV+X6n8yeM3xYD/uJ/wC2GXf/APH5J+H8hRRf/wDH5J+H8hRX2Z/NRd0r/jwT6t/6Ea+Nf+Cn5x8P/BX/AGFZv/RBr7K0r/jxj+r/APoRr40/4Kf/APIg+Cv+wpN/6Jryc2/3Kp/XVH6DwB/yU2D9X/6TI/OrNBpBS1+Wn94B0oFFHegQYzRS/WkpgKeK9w/ZX517X/8Ar0j/APRleHjivSfgn8QtK+H2p6pcaotyyXNusUYtow5yHzzkjtXNiE5UmktTxM6o1MRgKtOkrydtF6o7D9q75bvw1jj93cf+hJVb9lrWYbbWdb01mAmuoY5ogf4thO4D8Hz+Brn/AI4fEnSPiFNoz6Wlyv2RJVk+0xhPvFSMYJ9DXnWk6xd6FqVvqFjO1rd27iSKROqkfz9MdxWUKTlh1Tej/wCCeVhMtqV8kWCqrlk09+j5m1+h9F/tE/D/AFTxJbabq2mQPevZI8U1tEN0m1iCGVe+CCCBz0rzb4Q/DLXNW8Y6dfXFjcafYWE63Es1zGY9xU5CKDgkk46dOa9E8J/tL6Ve2yJ4htZrC5A+aW1TzInPqFzuX6c1rav+0d4RtoGezN7qE2PlRIDGD9WY8frXKpV6cPZKHzPAo1M4weGeXrD33Slbv57en4mx8cNYt9H+GesCVlEt2gtYkPVmYjOPoAx/CvmL4bZb4heGz0H9owf+hirXxC+I2p/EPUknvtsFtBkW9pEfkjB6nPdj3P8AIVkeEtWi0XxTpGo3Ac29pdxzSCMZYqrAnA9a66FF0qTi92fSZZldTL8uqUp6zld2XpZI+rfjjj/hV2v4/wCecf8A6NSvkG1tZr25ht4UMk8ziNIx1ZicAfma95+I/wAdvDvirwXqukWMN+Lq5RVRpoVVch1bkhj2Bry/4W69o/hbxjbatrSzyQ2qtJClvGHJl6KSCRwMk/UCowsZ0qTutTjyGjicBgKvtKb5rtpd9Fb8T6x8GeG4fBvhfTdJiAb7NGBIf78h5dvxYn8MVi+Cfh/c+FfEet6xc61/aR1Y+ZLB5GwK+4lSDuPQErjHSvM/iR+0NBqmhxW3haW/sL4zBpbh0EZEYB4UgnqcZ9hXmlv8W/GEdwsp8RX77SGKPKSp9iPSuaGGqyTbdr9zwMNkeZYinUnOSi6m6a1et+ztr2PXv2mPCP2/R7LxDAn72yYW9xgdYmPyk/RuP+BUz9l3cNE18D/n5h/9Aaptc/aB8I+IdDu9PubPUVju4DFKqwKQpI5x83Y8j6CuK+DPxV0b4e6dq0GpR3c0lzNG8Zt41YYVSDnLDB5q1Go6DpuOqOqGGx08mqYOpSfNFq3mrp/hr8jR/aG8Papq/je0ls9NvL2IWKKXt4HdQd78ZAxmvI9S0DU9IRHvtOurJHO1WuIWjDH0GRzX0ef2lPCxGBBqg/7Yr/8AF1518Zvipo/j/StNtdNiu0ktp3kdrlAowVA4wxrahOqrQlDQ9XKMRmNFUsJVw9oLTmPJhRSE0tegfbiClo/lRQAmaKXFBoAs6Wf+JnZ/9dk/9CFfu9b8wR/7or8INM/5CVp/12T/ANCFfu/b/wDHvF/uj+VfacObVfl+p/MnjN8WA/7if+2GZej/AEuT8P5Cin3ozdSfh/IUV9mfzUWdL/48U+rf+hGvjT/gp/z4B8FD/qKTf+ia+y9KP+gx/Vv/AEI18af8FPv+RD8E/wDYTn/9E15Obf7lU+X5o/QvD/8A5KbB+r/9JkfnXjFIaU8UV+Wn93iGiijvmmICaMUV7loH7NcWuaHp2ojXpIvtdvHOYxaAhdyg4zv561lUqwpL33Y87GZhhsBFSxErJ7aN/keHUnTpX0B/wy1DnB8RS/8AgEP/AIunf8MsQEf8jFN/4Bj/AOLrD63R7/gzy/8AWPLP+fv/AJLL/I+fOp5pa+gz+ytbhc/8JFN/4Bj/AOLrivij8HYfh1otnfJqkl81xceT5b24jA+UtnO4+lXHE05vli9TfD55gMTVjRpTvJ7aP/I8xxxSgYpcUfpXQfQWCkK8U4Vf0bQ9Q8Q36WWm2c19dP0igUscep9B7nile2pMpRhFyk7JGbj8aMV7r4W/ZkuJIPtXiTU00+IDc1vaYdlH+1IflX8M1tDS/g14QYrczW2ozJwd8sl2xP0T5a5nioXtG79D5qpn2F5nDDxlVa/lV/x/yufOG33pTzX0afiV8JIjsi0CJkHGRpKY/U5px1n4La+PLns7SxduMvbS2xH/AAJOKn6xJbwZn/bVaOs8JUt6XPm4iivobUf2evDnie0a88Ka5sU8qGkW5h+hZfmX8c14/wCMfhzr3gWYLqlkVgY4S7iO+F/ow6H2OD7VrCvCponqehhM3weMlyU5Wl/K9H/wfkc1xRQKK6D2Qoo7UGkAClpOlBpgBooJpM+lAFrTf+Qjac/8tk/9CFfu9bf8e8X+6P5V+D+nHF/a/wDXVP8A0IV+79t/x7Rf7g/lX2nDm1X5fqfzL4zfFgP+4n/thnXrYu5Pw/kKKS+B+1yfh/IUV9mfzSW9K/48Y/q3/oRr40/4Kfkf8IH4J/7Cc/8A6Jr7M0v/AI8U+rf+hGvjP/gp9/yIfgn/ALCc/wD6Jryc2/3Kp8vzR+heH/8AyU+D9X/6TI/OzNFJQK/LT+7wo60GjrQIXO0HPIr3bQf2dZtZ0HTb9PFM1ut1bRz+SLckJuUHGd/bNeE52g9+K+3/AAKg/wCEH8Pt2On2/H/bNa4sXUlSinFnxvEuOxGBpU5YeVm276J/mmeR/wDDM0//AENs/wD4DH/45Sj9mac/8zbP/wCAx/8Ajle6YZv4D9cUo5rzPrVXv+R8D/rBmX/Pz/yWP+R4X/wzLOT/AMjbN/4DH/45XGfFf4RP8PdEsr19bk1PzrjyPKeIoF+UtnO4+mK+qMV43+1Bx4P0jP8Az/n/ANFNW9DEVJ1FFs9fKc6x+Ix1KlVqXi3rpHt6HzVnNKRR1rp/h34GuviB4mg0yAmKH/WXNxjIhiHVvr2A7kivXlJRV2fq9arChTlVqO0Urs0fhj8K9R+I2onYTaaVCwFxesuQD/cQfxP7dup9/YPEXxC8LfBDTn0LwxZRX+q9JgGzhvWaQcs3+wOn+zVf4mePo/Adja+AfBsBS/KrCz2/zPDu/hX1lbOSe2fU8bfwo+B9n4MSLVdWCX+usN+H+eO1J7L/AHn9W/L1Pl1Kikuert0Xf1PzbH41YmCxePuqT+CmtHL+9Ly/pefC23gL4g/GIpd+IL9tI0x/mSKdSi4/2IFx+bY+prtNJ/Zs8K6dGq3b3mqP/EZJfKQ/RU5/WvWmO/k9e9MJ5rkliJvSOi8j5itnuMmuSi/Zw6KOn47nEx/BzwXBHsXw7aHtly7H8y1Zeo/s/wDgvUAxXT5bFz/Fa3DDH4NkfpXpJFNI5rJVqid+Z/ecMMxxsXdVpf8AgT/zPn/VPgBrvhe4OoeDtakeZOVidvIm+gYfK30OKl8NfGq5tLqXw98Q9P2hh5Us8sGOP+mseMEH+8o/A9a97rmvHHw/0jx9ppttShxKgPk3cYHmwn2Pcf7J4P61uq6npVV/PqezTziOKtTzKPMukkrTj56b+n5nh3xU+CEem2jeIfCp+2aQ6edJbRt5hiTrvjP8SfqPcdPGa9v8K+JdY+Bnir/hHNfYz+H523RzqCVQE482P2/vJ9e/XM+Onwxh8OXSeINGRTo96wMiRcpDI3IK4/gbqPQ8dxXp0qji1CbvfZ9z7vL8dUoVI4TEz54yV4T/AJl2fmeR0Yoxiiuw+sCjvRRQAmCaO/FLR3pgT6eT9utv+uqf+hCv3ftf+PaH/cH8q/CDT+L62/66p/6EK/d605tYf9wfyr7Thz/l78v1P5l8Zt8B/wBxP/bChen/AEuT8P5Cikvc/a5Pw/kKK+zP5pLel/8AHlH9W/8AQjXxn/wU/wD+RD8E/wDYTn/9E19maX/x4p9W/wDQjXxn/wAFP/8AkRPBP/YTn/8ARNeTm3+5VPl+aP0Lw/8A+Snwfq//AEmR+ddLSd6O1flp/d4tIelFB9aAAcdamju54wNs8oA6ASEf1qGlpktJ7lk6pelcfa7gD081v8a+59JGdJsP+vaLn/gAr4PPQ/SvvPSR/wASiw/69ov/AEAV5WO2j8z854vioxoWX836E/SvGv2ov+RQ0f8A6/z/AOi2r2Y14z+1F/yKGj/9f5/9FNXDhv40T5PI/wDkZUfX9GfNa8da+l/DQg+B3wak1i5hU65qYV0RxyZGB8pD7KuXI9c14h8MPDg8VeOtG06Rd0DziSYY48tPmb8wMfjXq3xneX4g/FrQvCFuxW3gKiYKfus/zOf+AxgV6tdqclTe279D9GzmaxOIp4GT9xJzn/hjsvRv9DX/AGfvh86wSeM9Xzcahfs7WrS8sqkndKf9pjkA+mfWvawMdKZbW8VnbxW8CCKCFFjjjXoqgYA/ICpCO9eNVqOpJyZ+UY7GTx2IlWn12XZdEIT61BNIsMbySOscajLOxAVfqTwKwfH/AI50/wAAaDJqN8TJITst7ZThppMdB6DuT2H4V8k+NPiNrvjq9eTUrtjb5zHZxErDGPZe59zk1tQw0q2uyPWynI6+ae/flguv+S6n1jcfE3wnaSmKTxJpiyDgj7Spx+I4rZ0rV7HXYDPp15BfQjrJbyq4H1wePxr4OA/Crula1faHeR3Wn3c1lcIciWByrfp1Hsa7ZYFW92Wp9VU4Qp8n7qq+bzWn4f8ABPu/H40me1eVfBz4zL42C6RqgSHWo0LJIo2pdKOpA7OByR0I5HcV6mTXlzhKnLlkfn+LwlbBVnQrqzX4+a8jlfiZ4Dt/H3hmWwIVL2PMtpOf+WcmOmf7rdD+B7V5t8GNaj8TeHdX8AeIEbzbeN0jWT74izhk/wB6NsEf/Wr3POa+ffitA3w7+LWjeKrddlteMHnAHBYYSUf8CQg/XNdNBucXS+a9T3cpqSxVKeAb1+KHlJa6ep4z4j0O48Na7faXdDE9rK0THH3sdCPYjB/Gs6vav2mfD8VvrWl63bjdHewmGRx0LJgqfxRh/wB814rzXs0p+0gpH6rluL+u4SnX6ta+q0f4hiilHSk71qekBpKXrSUwJ7H/AI/bf/rov8xX7v2n/HpD/uL/ACr8ILH/AI/bf/rqv/oQr937T/j1h/3F/lX2nDn/AC9+X6n8zeM2+A/7if8Athn3v/H3J+H8hRRe/wDH3J+H8hRX2Z/NBb0ziyT6t/6Ea+M/+Cn/APyIngn/ALCc/wD6Jr7M0s5sU+rf+hGvjP8A4Kgf8iJ4J/7Cc/8A6Jryc2/3Kp8vzR+heH//ACU+D9X/AOkyPzs7UUA0ma/LT+8BaKSgigQUUUdKYg7H6V96aSP+JRYf9e8X/oAr4L7fhX3rpPOkWH/XvF/6AK8rHbR+Z+c8Y/DQ/wC3v0Jz1rxj9qI/8Ujow/6fz/6KNe1Yrxb9qMY8I6P/ANfzf+ijXDhv40T5HIv+RlR9f0Zyf7LelLdeLdVvn/5dbMIvsZHA/kprb+DQ/wCEo+NHizXJPnEImMZPbfJsX/x0Gov2UYw3/CTt/EBbj8P3lT/st4F94tJH7wmEZ743Sf1rurPWq/JI+tzSb9pmFTrGNOPyla578etNbOOBzTgM0mcMuPUV5B+Ynx/8dvF8nirx9exLJmy01jaQKDxlT87fUtn8AK87zmresO8urXrvkyNPIWz1zuOaqV9TCKhFRXQ/onB0I4bDwow2SQYwaKMUdKs7CzpmpXOkahbXtpKYbm3kWWN16hgcivt3w5rUXiTw/p2qwjbHeQLNt/ukjkfgcj8K+GgOfevrv4Ds7/CrR9+eGmVc/wB3zWxXmY6K5FI+C4uoReHp1+qdvk03+h3gzxXlX7R+lLfeAFuv47O7jcH/AGXyh/mv5V6sBiuD+OW3/hVmubh/DFj6+alebQdqsbdz4HKpuGPotfzL8XY4Lx6R4k/Z60PUnJea1FuxY+ozE39K+f8ArXvYOf2XTv8AT5f/AAK4rwQ17WH0Ul2bP1bIlywr01tGpJL00DoaD1oFHTk8V1H0odKKKTOfamBPY/8AH5b/APXRf5iv3ftP+PWH/cX+VfhBZ/8AH7b/APXRf5iv3fs/+PSD/cX+VfZ8Of8AL35fqfzN4zb4D/uJ/wC2Gfe83Un4fyFFLe4+1Sfh/IUV9ofzOWtL/wCPFPq3/oRr4z/4Kf8APgTwT/2E5/8A0TX2Zpf/AB4x/wC83/oRr4y/4Kf8eBvBH/YSn/8ARIryM2/3Kp8vzR+h+H//ACU+D9X/AOkyPzs6UlKTRX5cf3cFFHWigBRxSGlApTxTAb6/SvvXSuNJsP8Ar2i/9AFfBXY1966WP+JTYf8AXtF/6AK8rH7R+Z+c8Y/DQ/7e/QtV4v8AtSc+EtG/6/m/9FmvZia8X/aj58KaL/1/N/6LNcOG/jRPkciX/ClR9f0Zzn7K2pLB4j1uyzgz2scoHrsfB/R61fgEv9g/FDxjos3ySYfaD38uY/0fNeZ/BTxEnhn4jaRPKwS3nc2kzHoFkG3P4Hafwr0Xx85+HXx80zX2Bj0/USrTN2wR5U35cN+NejVi3Ocf5l+R9vmWHcsZiKFv41NNecodPuR9DM3pTcdx1HNKVwOCCPUdDSYyK8U/Jz4u+MHhp/C3xB1a2KFYJ5TdQE9DG5LDH0OR+FcYBX2N8XfhfF8SNFQQslvq9plrWd+FYHrGx/unsex+pr5H1rRb/wAP6jLYahayWd3EcNFKMH6j1HuODX0OHrKrBLqj9wyLM6ePw0YN/vIqzXp1+f5lE0Cl+71oVGkZVVSSTgAdSa6z6UfBFJcTJFEhkkdgqIoyWJ4A/Ovt3wVoP/CLeEtJ0o4MlrbqkmO7nl//AB4mvJPgf8GbjSruDxFr9uYJ4/ns7KUfMp7SOOxHZevc9q91bmvExlZTahHZH5PxPmdPF1I4ai7xjq35+Xp+omfavLf2jNTSx+HbW5b57y6ijAHcLlz/AOgj869SyAM14B8W5z8Q/inonhS1bdBaNi4IPAZsNIf+AoAPqTXPh43qJvZaniZLSVTGxqS+GHvP0jr+dh/j0f8ACN/s96Hpz/LLdC3BXvk7pm/pXgJ9q9k/aP19bjW9N0SA7YbCHzZEHRXfG0fggH5143Xs4ZP2d311P1LIqco4T2s96jcvvf8AkH1o+tB5orqPoRM0UYo6UAT2f/H3B/10X+Yr937P/j0g/wBxf5V+D9l/x9wf9dF/mK/eCz/49IP+ua/yr7Phz/l78v1P5n8Z/wDmA/7if+2FC8/4+pPw/kKKL3/j6k/D+Qor7Q/mYtaXzYx/Vv8A0I18Y/8ABUA/8UL4I/7CU/P/AGxFfZ2l/wDHin1b/wBCNfGP/BUAf8UN4I/7CU//AKJFeRm3+5VPl+aP0Pw//wCSnwfq/wD0mR+dpoHNFHSvy4/u4Palx3o60UwFpDzS9BmopZcU0rmc5KI8sApr720rnSLA/wDTvF/6AK/P5psZ+lfoJpX/ACB9P/69ov8A0Ba8vMFZR+Z+bcXVVONG3979B5FeLftRf8irov8A1/P/AOizXt22vFP2phjwron/AF+v/wCizXBhv40T5jIX/wAKVH1/RnzWrFWBBKkcgjqK+ltZtx8cfgtb6hbgSa5pgJaNfvNMi4kT/ga4Ye+K+Z/evQ/gz8TD8PPEmbpmOj3mI7tF52Y+7KB6rk/UE+1exXg5JSjuj9VzjC1a1OOIw/8AEpPmXn3XzR7n8A/iGvi/wsmm3kv/ABNdLRYnDH5pYeiP74+6foPWvT8Zr56+J3hC/wDA3iSH4geEWU2LsJ7hIRujTd1bA6xODz6E+4x638PviTpXxF0oT2LCC9iUfabF2y8J9f8AaX0b88GvIrU0/wB5DZ/gfluaYOM1/aGFX7uW6/kl1T+e3/DX6hzkYrG8QeFdI8UWwg1bTre/QfdMyfMn+6w5X8DW0wxULdea5U2ndHgU5ypyUoOzXVaHl037Ovg15jIIL6NT/wAs0uzt/UE/rXR+GPhp4a8HSibTNKiS5HS4mJllH0Zs4/DFdWetMIrR1aklZyZ6NTMcZWjyVKsmu12KDn3oY+9MJxXP+M/HOleCNNNzqE371gfJtUIMsx9FHp6seBURTk7I5KVGdaap01dvoV/iN46t/AXhua+kKvdvmO0gJ/1kmOP+Ajqf/r15b8LtPTwn4e1Xx5rzF7i6RnjL/fZCck/70jYA9h71T0LQ9T+MfiE+JPEWLfQrfPkwZ2oyg52KT/COrP3/AJcx8XfiKviu/TTdObbotm3yFOBO4GN+P7oHCj05716lOl/y5W/2n+h9/gsu5V9Qpu8nZ1JLoltFPv3/AKtw+uaxc+IdXvNSvG33F1K0rn0J7D2AwPwrPK04+tITXrWtoj9IhFQiox2Q3pSdaWjNBYlHvS0GgCaz/wCPuD/rov8AMV+79nzaQf8AXNf5V+D9mf8ASoP99f51+8Fn/wAecH/XNf5Cvs+HP+Xvy/U/mfxm/wCYD/uJ/wC2FC9bF3J+H8hRSXo/0uT8P5CivtD+Zy3pf/HjH9W/9CNfGX/BUD/kRvBHr/ac/wD6JFfZul/8eKfVv/QjXxj/AMFQP+RG8Ef9hKf/ANEivIzb/cqny/NH6F4f/wDJT4P1f/pMj87aOtBor8uP7uCnCkoFMBSM1TuMr0q7niq80e/NXF2Zy14uUdDKeQsSM44Nfonoy7dE07v/AKLF/wCgLX55vbEkjHHrXU2XxE8V2sSRJ4l1VYkAVVF2+AAMAdaxxlD6wo8rtY+FzPKa2YuEYyta+/nY+7WGeleJftS4/wCEW0X/AK/X/wDRZrxBPif4u24PiXVP/Apv8az9Y8W614ht44NT1W71CKNt6JcTFwrYxkA98V51LCSpzUm9gy3hmvgsVTxEqiaj69jIJ5pQOc0YHOaQ16h+iHr3wg+Np8KRDQtbBudBkyiOV3tbA9Rj+KM55Xtzj0rqvFXwVn02eHxZ8OL/AAz/AL6O2tpux7wv0Yf7DfT2r54U4rqvBPxN1/wDPnTbvdas2ZLKf54X99vY+4wa450Wm50t3uujPmMXldSFWWKwDUZS+KL+GXqu/n/wT1/w1+0jcabOdP8AGmkzW11H8rXFvHscH/bibH5qfwr0jSPix4Q19A1tr9nGx/5Z3L+Q4/B8V53b/GzwP4+t44PF2jC2mUY3zRefGP8AddfnX8vxoufhp8J/ECiTTNeS0Zv4INRXA/4DKMivPnTh9qLi/LVHxmJwWEcv9pw86Mv7q5of15I9Yl8X+H4l3Sa3pqD1N3H/APFVz2s/GHwjo6Mz61BdMP8AlnZ5mY/988frXnjfAHwUv71/FbiP3nt1/Wo/+Ed+EvhQZutRTVZE/he6abP/AAGIAfnUqlRezb9Ec1LAZc37sqk/KMbfmSar8fNT8T3J03wjo0pnfhbiVfMkHuEHyr9WJqLTPhgLZ5PEfxA1NJ3HzvDLNuX2Ej9/9xeP5VT1X446Rolq1p4T0OOBegkmjEUf12LyfxIryvxD4r1XxTdCfU7yS6YH5EPCJ/uqOBXZTozatBci/E+rwmXV3HloU/YQe73m/n0/Q7T4lfFt/EsLaTo6NY6Ko2NgbHnA6AgfdT/Z/P0rzImgtTCa76dONOPLE+qw2FpYOmqVFWX5+bDPNHSkzRVnahKWiigYUhpelJQBLacXcH/XRf5iv3hsv+PO3/65r/IV+D9p/wAfUHp5i/zFfu/Zf8ecH/XNf5V9pw5/y9+X6n8zeM3/ADAf9xP/AGwo3v8Ax9Sfh/IUUl6T9qk/D+Qor7M/mgt6X/x4x/Vv/QjXxj/wVA/5EbwR/wBhKf8A9Eivs7TP+PJMerf+hGvjH/gqB/yI/gj/ALCU/wD6JFeRm3+5VPl+aP0Lw/8A+Snwfq//AEmR+dtBo9KDzX5ef3cFKPWk70UAOpp5ozS8UCauNMYPak2AdqfycmvRYPgjqtxBHJ/bfh5A6K4DaiAQCM8jHXmolUUPiZyV69DD2daSVzzgU7kV6GvwR1Jif+J/4cAHc6mv+FUNY+F13oumXV7NrmgzpbpuMVtfh5H9lXHJ56VCrU3omZRzDCyajGors4qgdKOmasafYT6pdw2lrDJcXMzhI4ol3MzHoAK1PQbSV3sV8elXNM0e+1ibybCynvZf7lvEzkfkK9dt/hp4Z+GFlb33ju4bUNVmAaDQLFsk+m8g8/mF92rtNNf4geJrRE0HSdN8A6Lj92ssY84r2OzH/so+tck8Qkrx27vRf8E+Zr53CK5qCXL/ADSfLF+m7l8lbzPFoPg142mQOnh27CnpvKIfyLCqt/8ACnxdpaGS68PXwQclki8wD/vnNfQL/CvxRdR/6X8RtUaTqRBEUUfT5xUMnw/8faSobS/Hsl4V5EOpQ5B9s/NWH1t/zL8Tx48QSlK3tab+VRfjb9D5dlR4JGjaMxupwVZcEfUUitx/Svfdf1wNMlj8TvCiRxyHZFrmnrlQfXcMn8Af+A1wXxB+E0/hiyj1rSbpda8Nz4aO8iwTGD0D449tw4zwcHiuqFdSspaX+5/M+iw2aQqyjCsuVy2d04y9JLS/k7M4EPSF6TpSd66T3LCbqKQ9aOlAhTRSZpaBhSUtIaBhRS0nSgCW0P8ApUH/AF0X+Yr94bL/AI84P+ua/wAhX4PWnF1B/wBdF/mK/eGy/wCPS3/65r/IV9nw5/y9+X6n8zeM3/MB/wBxP/bDPvT/AKXJ+H8hRSX3/H3J+H8hRX2h/NBc0v8A48Y/q3/oRr4x/wCCoH/Ij+CP+wlcf+iRX2dpf/Hin1b/ANCNfGP/AAVB/wCRH8Ef9hK4/wDRIryM2/3Kp8vzR+h+H3/JT4P1l/6RI/O3tRQKK/Lj+7QxRR+tLTATpRjvS9KTmkApOVP0r7G0z4eeF/7IsXPh/S2d7eMljaISSUGT0r45HvXc+GviT4pl1vSbR9fv2tjcwxGIzHaV3KMfTHFcmIpTqJcrtY+azvAV8bCDoVOXlvffXbsfSw+H/hxVwNA0wD/r0j/wrA+JHhfRdM+HXiCS00awglS0YrJHaorKcjkEDIr0WRR5jAdMmuS+LAH/AArXxGB/z5t/MV4lOcnOOvVH5ZhMRVliaSc38Uer7o+OCOTk17j4a01Pg34RtNWNoL3xxrg8vT7Jl3GFGxg49TkZ9chf71cF8IfCqeKvHun286iS0gJup1PQonIB9i20fjXs/wAOi3xE+JWu+MLsb7LTX+waYp6KRnLj3xk/WT2r2cRUSunstX+iP0jPMWop0ZfBFc0vO+kY+jer8kb3w6+GY0GR9b8QP/a3iu6PmTXUx3iAn+GPtkdNw+gwOvfn5eRzTjg9K86+K/xctvhxAlvBGl9rEy70t2bCxr/ffHOPQdTjsK8b3687bs/MUsTmmIUV70nsuiXl2SPQuDRgN06V8faj8bPGWp3BmOtz2nORFaBYkHtgD+ea6bwd+0frulXMcOubdYsCcPJsCXCD1DDAb6H8xXVLBVErqzPoKnCuOp0+eLjJ9k3f8UfSd/Z21/Zy2l1BHc20y7ZIZVDK49xXi2p6bcfBPWDMgkv/AABqj+Vd2Uv7z7KzDHQ9QR+YGDyAa9k0jUrXXdNt9QsZhcWdwgkjkXoQf5HsR2Ipuv6NaeIdHvNMvU8y2uojE49M9GHuDgj6Vy058j5Zbdf67nh4TFSws3Sqq8HpJfr5SXQ+Tviz4Cj8E67HJYt52iagnn2UoO4bTglM98ZGD3BFcNn8q9tttNuPEXwp8SeGb/8Aeat4UuGkgJ+95a54HtgOPptrxHFe/Rk2rS3X9Jn7FlmInVpypVHeUHa/dbxfzT+8Wk70tAroPYAUdKKOtAB16UYo/lRQAh4ozS0lAE1p/wAfUP8Avr/MV+79kf8AQ7f/AK5r/IV+EFp/x9Q/76/zr937If6Hb/8AXNf5Cvs+HP8Al78v1P5n8Zv+YD/uJ/7YUL1f9Kk/D+Qop14QLqT8P5CivtD+ZyzpX/HjH9W/9CNfGP8AwVA/5EXwR/2E5/8A0SK+ztL/AOPGP6t/6Ea+Mf8AgqB/yI3gj/sJT/8AokV5Gbf7lU+X5o/QvD//AJKbB+r/APSZH52iigUtflx/d4Ud6KSgQdKKKOtAC1q+FOfE+j/9fkP/AKMWsntWt4SGfFWjD/p9g/8ARi0pfCzGt/Cl6M+4ZD87/U1x/wAWv+SbeI/+vRv/AEJa69/vN9TXI/Fn/kmviP8A69G/mtfMUvjj6o/BMF/vNL/FH80eMfAc/wBn6N471ZADNaabhD3GQ7fzUV6z8BNOSy+F2ksPvXBlnY+pLkfyUV5N+z/jU7fxnoYP7y/00lF9SNy/+zivVv2fdRW9+GVjBn99Zyy20i91O4sP0YV6OLvaXqvyPr+IOa+I/wAcPu5Hb8bnoiglwB3OK+IPHGuTeI/F2rajcOWkmuX2g9FQHCqPooAr7iB2kEdua+K/if4Un8IeNtTspEYQvK09u+OHiYkqR9Oh9wanAWUmupPCMqf1iqn8TSt6X1/Q5TrSjg89KOtHWvaP1Ox9H/swa1NdaFrOmMxaK0nSaIH+ESAhgPxXP4mvaSoZTnr615T+zl4Um0HwjPqNzGYptUkWRFYYPlKCFP4ksfpivWG+YcDmvm8S06suU/Dc7nTnmNZ0tr/jZX/G55DosK23x68W2WAYr/S1kkXsSVTP8z+dfMsi7HZf7pI/KvpPw3qEc/xW+IniFmH2PS7I2wk7ZVRn/wBFtXzUzFmJPU8mvXw+79F+R+i5GmpzT6QpJ+vK/wBLBRRRXafXBRRRQAelLSUE0AFJR+lHegRNaf8AH1B/vr/Ov3fsv+PO3/65r/KvwgtB/pUP++v86/d+y/487f8A65r/ACFfZ8Of8vfl+p/NHjN/zAf9xP8A2woXv/H3J+H8hRRe/wDH1J+H8hRX2h/M5b0r/jxT6t/6Ea+Mf+CoH/Ij+CB/1Erj/wBEivs7S/8Ajxj+rf8AoRr4y/4Kf/8AIj+CP+wlcf8AokV5Gbf7lU+X5o/Q/D7/AJKfB+sv/SJH52AUtFGK/Lj+7xKCaXFGKBWEooopiAVs+Dhu8W6IP+n6D/0YtYwrb8FjPi/Qv+v+D/0YtRP4WY1/4U/R/kfbbj5m+prkfi0f+LaeI/8Ar0b/ANCWuufBY/U1yHxa5+G3iP8A69D/AOhLXzNL+JH1R+C4H/eaX+KP5o+Y/hj4tHgrxvpupuxW2VzFcY/55Nwx/Dg/hXuHhu6T4Y/Fq/0u4ZY9B8TEXVjNn92s2fu56cklfxSvmU8E+teyeA9bsPij4Uj8D6/ci11G350jUH6gjpHn1HTHccdVFe5Xpp+902f+fyP1POsGpJ12rxa5Z23S3Ul/he/lc+myM9uM1y3jn4faT4+00WupQt5keTBcxYEsJPXB7g9weDXI+Dvinc+GbxfCvjsfYNUhAS31OQ/ubpOgJb1/2uh74Oc+qrh0VwQUYZDDkEeo9a8ZxnRlf8T8rqUsRltZSTs94yWzXdP+uzPm7UP2XdYjmIsdYsJoc8NOjxvj3ADD9a6jwT+zbp2jXMd3r14uryoQy2saFIM/7WeW+nA9c17SRmkyM4rV4qrJWuenV4hzGtT9m6lvRJP71+gwKFUAAKBwABgCuZ+JPjaDwD4UutScg3RBitIj1eYjj8B94+w96k8beP8AR/AVibjU7kCYrmK0jIM0v0XsPc4FeX26S6/d/wDCw/H+NP0axGdL0ZuS56qdp6kkA88sRk4UVFKnf3pbfn5I58DgXUtiK6fs76LrN/yx736vojA8RCT4b/BmLTLliuv+JZTc3St99Y+Cc/htH1ZvSvFjXQ+PPGl5498SXOq3nybzsihByIox91R/MnuSTXPV71KDive3erP2HLsNPD0W6vxzfNL1fReSVl8g7UmaXrR0rY9UMUUlA60ALRigUUgEoFLSUwJrT/j6h/31/mK/eCy/487f/rmv8hX4P2v/AB9Q/wC+v86/eCy/487f/rmv8hX2fDn/AC9+X6n8z+M3/MB/3E/9sM+9/wCPqT8P5Cii9P8Apcn4fyFFfaH8zlvSv+PGP6t/6Ea+Mf8Agp//AMiN4I9f7Sn/APRIr7O0v/jxT6t/6Ea+Mf8Agp//AMiL4I/7CU//AKJFeRm3+5VPl+aP0Pw+/wCSnwfq/wD0mR+dtAoo71+XH92iig80g60poGJQKKKYgA796u6NqR0jV7K+VBKbWdJxGTgMVYHGfwqkKX9KTV9GKUVJOL2Z7gf2o73cWPh+25P/AD8v/hWT4q/aEu/FHh3UNKfRYLdbyLyjKs7MVGQc4x7V5G31/Wk+nNcywtFO6ieFDI8upzU40tVqtX/mOPJyaBI0bAqSpBzkdQaPyzSEY611Hus9c8N/GPT9a0qPQ/H+nf23YjiPUEH+kQ9snoT/ALwIPrursPDvhq+hjMvw6+IUM9gDuGlaiwfb7bSCR/3yK+csfnTkdlYEEqR0YcEVyyw6fwu3luvuPna+Twlf2EuRPeLSlB/9uvZ+lj6p/tf4vRjyjomh3OOPOSTaD/4+P5VXvbH4qatCRf6xo/ha0x880BBdR/vc4/76FfOcfinWbaPZBq9/Gn91LpwPyzVK61O7vjm6uprk/wDTaRn/AJmsVhn5fd/wTzY5DNSv+7XmoXf3OTX4HtC654F+Gd3JeyXMvjvxPnIuZX3RI/ruOR+PzH6V5j448e6t4+1Q3mpz5VSfKt4+IoQeyj+ZPJrnSMjk00CuqFJRfM9We/hsup0J+1k3Oe130XZLZL0Qucj0pc00cmnAZrY9UKD+VHSlNAxvSloozQAd6KKOtIApOtFL1pgS2n/H1D/vr/Ov3fsv+PO3/wCua/yFfhBa8XMP++v86/d+y/48rf8A65r/ACFfZ8Of8vfl+p/M/jP/AMwH/cT/ANsKF7/x9yfh/IUUt6f9Kk/D+Qor7Q/mctaV/wAeMf1b/wBCNfGP/BUD/kR/BH/YSuP/AESK+ztL/wCPFPq3/oRr4y/4Kgf8iL4I9f7Sn/8ARIryM2/3Kp8vzR+h+H3/ACU+D9Zf+kyPzsFBGTSdKWvy4/u0BwaM0UUAHSjrRRTAAK9K+A9x4et/Ft23iRtPFkbJgn9pBTH5m9MY3cZxn9a827UdOaznHni43OXFYf61QlR5nHm6rdH2JY/8K11e/jsrKHw1eXUudkMMMTM3GTgAegNcJ+0b4Z0fR/B2ny6fpVlYyvfBDLbQLGxHlucZA6V5n8Cjn4raDkfxy/8Aop69c/aiJPgrTAOn9oD/ANFvXmcjpV4xTbPzn6nLLc4w+HjUlJPXV+q/Q2/APh7wl49+HtndnQtMW5nt2t7h4rVFeOUDaxBA4OcMPqK8yP7LniAyYOraYV7N+9/+Jq1+y/4pSw1fUNAuJMJeJ9otwf8Anqg+YD6rz/wGvXdTl8T/APCzdKitrop4XktnmuYvJQ4dONm4jI3FkPXs1TKVShUlGL031OevXx2U42tQo1LRfvLm103st9d152MuPwL4Y+HXgAT6lpGm6hLptoZJ7ma2Vmnk6nkjPLEAe2K+dPhpFba78TtEjvLSCWC5vgZLcxjyiDk7dvTHtXr/AO074r+y6Vp/h+3fL3TfarhQeRGpwgP1bJ/4CK8i+Dw3fE/w1gYP2xP5Gt6Cl7KU5bu57WU0639mV8ZWk3KopNeiT+7W/wCB7D+0D4T0XQ/ACT6fpFjYz/bIk823t1RtpD5GQOnFeFeCfCF1448RWmkWRCyTEs8rDKxIOWc/Qdu5wK+jP2lFP/Ctk3dPt0P/AKC9cJ+yskR8Ua2doM4slCE9l8wbv/ZaVGo44dz6mWV42rhskq4lO8k3a+vZfgeq6V8N/BHw50kT3VrYhEwJNQ1XYzM31bgZ9FH50ah4I8EfErTGktrTT54jlVvdMCI6N/vKOvswP0rzT9qsXv8AaugK5Yaf5EhQD7pl3fN+O3b+Bql+y7Lff8JPq8cQb+zzZgzf3Q+8bPxxv/DNYezk6Xtud3PIWCryy55s8Q+fffzta/f8Oljzj4heB7n4feJZtLuX85ABJBOBgSxno2Ox4II7EGvWf2dfCmi+IfDWrTalpNnfyx3ior3MIcqvlg4Gfeov2qYYUvvDhOPPaKfOOu3cuP13VufsvZXwnrJxx9uXn/tmK3q1JSwyn1/4J7eNxtXE5DHEt2k7Xa02lb8bHkvxs02z0f4j6laWNpDZWyJDthgQKgzGpOAPU1wh969F+Pq/8XS1U9MpB/6KWvOT6V20XenH0R9ZljcsDRcnd8sfyQUA0Uvatj0w6UUYzRQAmOaWiikBLaj/AEmH/fX+dfu/Y/8AHnb/APXNf5CvwgtebqH/AHx/Ov3fsf8Ajzt/+ua/yFfacOf8vfl+p/M/jP8A8wH/AHE/9sKN6f8ASpOPT+Qopt8cXcn4fyFFfaH8zFzSv+PFPq3/AKEa+Mv+CoH/ACI3gg/9ROf/ANEivs3Sv+PCP6t/6Ea+Mf8AgqB/yI/ggf8AUSuP/RIryM2/3Kp8vzR+ieH3/JT4P1f/AKTI/OylzmkpQa/Lj+7QNFLSdqAFFBGaQUdaBhR160UUxHb/AAav7bTfiVotzdXEVrbxtJvmmcIi5jYck8DmvT/2i/E+kax4Q06DT9Us7+Zb4OyW86yFR5bDJAPTJr55B7UnHaueVFSqKpfY8PEZXDEY6njXJpwVrff/AJmn4a1ybw14g0/VYc+dZzLMAP4sHkfiMj8a+zIfiN4XubeKePXtNjSRFcJJdIGUEZwRnORnpXxDnFNxz0qa2HjXs27HPmuS0s0lCc5OLj26o6f4jeK28beM9T1UErFJIUgU/wAMS/Kg/IZ+pNfTPh3/AIVvpMGm3Ub+HLbUooo3FwkkSyK+wZOc8HOa+QAeOea734V2GjwS6trniOyF7oVhbGNoSm4yzyfLGi9PmwGbORjbmpr0k4LVpLsYZtlsKmEhCE5RjBWSju72SX9dz6a1vxB4K16zFrquqaLf2u4P5U9zGy7h0OM9eTXjfjPxhpPw3+JGi6l4Rh05rFbMpdwWDLsmVnO5WK5w2ACD7CtO80T4ZWkVhpdjp7DUfEunNLY3N25lW2dwViU5PysX4zg4I618/wBzaS2VxLBcRtBPExSSJ12lGBwQR2INc+Hox11duzPFybLKE5SXNPks1yyVk07puyb6o+y7HxV4L+KGkrE89jqULYZ7K+2rJG3urHII9V/Oku/EXgz4XaU6Rz2Gm24O/wCyWZVpZG9lBJJ9z+dfGB6YwPxpBwKr6ktuZ27HT/qpT5uX28vZ3vy/1p+B7d4S8WaX8Ufi9daj4igs00hLGSO2tdRdfLjCsu3liAWOWJ9ya9v0bUfBug28kGlXeiadC7b3jtriJFZsYycN1xXxFj8qXj0H5VpUwqntKy7HZjeHKeKaUKrhBJLlWq0+Z9k6zaeANbu5bvUDoF5duAGmmmiZmwMDJ3egFfHMw/evjGNxxj60zHsPyoPNa0aPsbq9z0sqyt5YpR9q5p236WvtqHSiiiuk94M0dKKCaQBSGlpKYE1p/wAfUOf76/zr937L/jyt/wDrmv8AIV+EFp/x9Q/76/zr937L/jyt/wDrmv8AIV9nw5/y9+X6n8z+M/8AzAf9xP8A2woXv/H3J+H8hRS3v/H3J+H8hRX2h/Mxa0r/AI8Y/q3/AKEa+Mv+Cn//ACI/gj/sJT/+iRX2bpfFjH9W/wDQjXxj/wAFQP8AkR/BH/YSuP8A0SK8jNv9yqfL80fonh9/yU+D9Zf+kSPzswaWk60vevy4/u0KU0lAoGFBooz+NMQmaKKKBBRmg0lMQZozRRQAoFPErhdoZguclc8Zpgo6Uhl2+1e61IWf2iTf9jgW2gwoXZGCSBx15Y8nnmqju0jFmYlickk5JpvNLSSSFGMYq0VYKKQ0ZplC0UUmaYAeaKKWkAfyo60UUgDNB5pDRmmAvaikGaDQBPaf8fMP++v86/d6yH+h2/8A1zX+Qr8IbT/j6h/31/nX7v2X/Hnb/wDXNf5Cvs+HP+Xvy/U/mjxn/wCYD/uJ/wC2Gden/S5Pw/kKKL4f6XJ+H8hRX2h/Mxc0vmxT6t/6Ea+Mv+CoCt/wgvglsHaNTnBP/bEf4Gvs3SubJPq3/oRry39qP4Ij48/Ce90G3eOLWLeRb3TZZuEE6Ajax7Kysyk9sg9q8/MKUq+FnThu1/wT6/hDMKGVZ7hcXiXaEZavsmmr+ivdn44CnCtbxV4Q1rwPrlzpHiDTrjSNTt2KyWt0mxh7jsQexGQexrJxnuPzr8plFxdmj+/qdSFWCqU2mnqmtU0NNHelx7j86Me4/OpLCjtRj3H50v4j86BiGkpT9R+dGPcfnTJEPNIRS/iPzoK+4/OgQgpaMe4/OgD3H50wQUUuPcfnR+I/OkMSgUuMdx+dAHuPzoAQ9KQU7HuPzpMe4/OgAxSdadjjqPzox7j86BiUd6XHuPzpMe4/OgA70UfiPzox7j86BBRSgepH50Y9x+dACA0dKMe4/OjHuPzoAnsFL3kCqCWMigAdeor94LQEWkAIwRGoIP0r8s/2Nv2W9a+KXjbS/E2sWEtl4M0ydLp57hCgvnQhlijB+8u4Dcw4ABGcmv1RA4r7zh+hOnTnUkrKVrfI/lDxdzXC4zGYbBUJKUqSlzW6OXLZeq5dV0ujIvsfa5Pw/kKKdejN1J+H8hRX1Z/P5btT5E01uePmMkfupPP5En8xVqop4FmUAkqynKuvVT6iqVzqcmmBRcqsoPR4jgn6g9PzoAbrXhbRvEixpq+kWGqKn3FvbVJgv03A4rI/4VN4IP8AzJvh/wD8FUH/AMRWmPE1u3/LKT9KU+JLcf8ALKT9KzdOEndpHVTxeIpR5adRpdk2jL/4VP4I/wChO8P/APgqg/8AiKP+FS+B/wDoTfD3/gqg/wDiK0x4ltz/AMspP0pT4lgH/LKT9KXsqf8AKvuNPr+L/wCfsv8AwJ/5mX/wqfwP/wBCb4f/APBVB/8AEUf8Km8EY/5E7w//AOCuD/4itX/hJIP+eUn6Uh8SW4/5ZSfpR7Kn/KvuD6/i/wDn7L/wJ/5mX/wqfwR/0J3h/wD8FcH/AMRR/wAKm8Ef9Cb4f/8ABVB/8RWp/wAJLb/88pP0pB4mtyceTJ+lHsqf8q+4Pr+L/wCfsv8AwJ/5mZ/wqbwR/wBCb4fx/wBgqD/4ig/CbwOf+ZN8Pf8Agqg/+IrUHiWA/wDLKT9KU+JLcf8ALKT9KPZU/wCVfcH17F/8/Zf+BP8AzMr/AIVN4I/6E3w/j/sFQf8AxFH/AAqfwR/0J3h//wAFcH/xFan/AAktv/zyl/Sj/hJbcD/VSfpR7Kn/ACr7g+v4v/n7L/wJ/wCZl/8ACpvBH/Qm+H//AAVQf/EUf8Km8Ef9Cb4f/wDBVB/8RWn/AMJPb/8APGT9KX/hJICf9VJ+lHsqf8q+4Pr+L/5+y/8AAn/mZf8AwqfwR/0J3h//AMFUH/xFH/CpvBH/AEJvh/8A8FUH/wARWofEtuD/AKqX9KT/AISe3P8Ayyl/Sj2VP+VfcH1/F/8AP2X/AIE/8zM/4VP4I/6E7w//AOCqD/4ij/hU/gj/AKE3w/8A+CqD/wCIrT/4Sa3/AOeUv6Uf8JNbn/llJ+lHsqf8q+4Pr2L/AOfsv/An/mZn/Cp/BH/Qm+H/APwVQf8AxFH/AAqbwQf+ZN8P/wDgqg/+IrTPia3/AOeUn6UHxPbj/llL+lHsqf8AKvuF9fxf/P2X/gT/AMzM/wCFTeCB/wAyb4f/APBVB/8AEUf8Km8D/wDQm+H/APwVwf8AxFaf/CTW/wDzyl/Sj/hJ7c/8spf0o9lT/lX3D+vYv/n7L/wJ/wCZmf8ACp/BB/5k7w//AOCuD/4ij/hU3gj/AKE3w/8A+CqD/wCIrUHiW3P/ACyk/Sj/AISW3/55SfpR7Kn/ACr7g+vYv/n7L/wJ/wCZl/8ACp/BH/QneH//AAVwf/EUD4T+CM8eDfD/AP4K4P8A4itT/hJIP+eUn6UDxHB/zyk/Sj2VP+VfcH17F/8AP2X/AIE/8zL/AOFT+CM/8id4f/8ABVB/8RT4vhZ4LgkWSPwjoMcinKsumQAg+udlaP8Awklv/wA8pP0o/wCEkt/+eUn6Ueyp/wAq+4X17Fbe1l/4E/8AM1URY0VVUKijAUDAA9BSswVWZiFUDJJ7Csn/AISSEnAikyeOSKuiGS4KvOQI+GWFOR7Fj3+nStTiHWieYjSyJzI24A9QOg/QCirNFAj/2Q==) center/cover no-repeat}
@@ -137,6 +157,7 @@
   .card.suit-vert{background:var(--c-vert)}
   .card.suit-orange{background:var(--c-orange)}
   .card.suit-marine{background:var(--c-marine);border:2px solid var(--gold)}
+  .card.last-discard{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}
   .card.vulnerable{outline:3px solid var(--danger);animation:pulse-vuln 1s ease-in-out infinite}
   @keyframes pulse-vuln{0%,100%{box-shadow:0 0 0 0 rgba(230,57,70,.6)}50%{box-shadow:0 0 0 8px rgba(230,57,70,0)}}
   .card .val{font-size:1.3em}
@@ -144,15 +165,48 @@
   .card.small .cb-symbol{font-size:.5em}
   .card.small{font-size:.9rem}
 
-  .panel-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
-  #hand-actions{position:sticky;bottom:0;background:var(--panel);z-index:80;margin:.6rem -.7rem -.7rem;padding:.6rem .7rem;border-radius:0 0 .8rem .8rem}
+  .panel-actions{display:flex;gap:.5rem;flex:1}
+  .panel-actions:empty{display:none}
+  .panel-actions button{flex:1;padding:.75rem .5rem;font-size:1rem}
+  /* Hauteur réservée en permanence : le plateau ne bouge pas quand un bouton apparaît. */
+  .action-bar{display:flex;gap:.5rem;min-height:2.9rem;margin-top:.5rem}
 
-  .hand-zone{background:var(--panel);border-radius:.8rem;padding:.7rem;margin-top:.8rem}
-  .hand-cards{display:flex;flex-wrap:wrap;gap:.4rem;min-height:4.5rem}
-  .hand-cards .card{width:3rem;height:4.3rem}
+  .hand-zone{background:var(--panel);border-radius:.8rem;padding:.5rem .6rem;flex-shrink:0}
+  .hand-head{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.8rem;margin-bottom:.35rem;min-height:1.2em}
+  #hand-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #hand-progress{white-space:nowrap;font-weight:700}
+  #hand-progress.full{color:var(--gold)}
+  .hand-cards{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:var(--hh);gap:.35rem;min-height:calc(var(--hh)*2 + .35rem);--hh:clamp(3.1rem,9.5vh,4.6rem)}
+  .hand-cards .card{width:100%;height:100%;max-width:4rem;justify-self:center}
+  .hand-cards .card.combo::after{content:'';position:absolute;left:18%;right:18%;bottom:.28rem;height:.2rem;border-radius:1rem;background:#fff}
+  .hand-cards .card.drawn{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #fff}
+  .hand-cards .card.selected{transform:translateY(-4px);outline-offset:1px}
 
-  .log{background:var(--panel);border-radius:.6rem;padding:.5rem .7rem;margin-top:.7rem;font-size:.8rem;color:var(--muted);max-height:6rem;overflow-y:auto}
-  .log div{padding:.15rem 0}
+  .turn-banner{text-align:center;font-size:.95rem;font-weight:600;color:var(--muted);line-height:1.5rem;min-height:1.5rem;flex-shrink:0}
+  .turn-banner.mine{color:var(--gold)}
+  .turn-banner.alert{color:#ff8a93}
+
+  .log{background:var(--panel);border-radius:.6rem;padding:.25rem .7rem;font-size:.8rem;color:var(--muted);height:1.8rem;overflow:hidden;flex-shrink:0;cursor:pointer}
+  .log div{padding:.1rem 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log:not(.open) div:not(:first-child){display:none}
+  .log.open{position:fixed;left:0;right:0;bottom:0;z-index:90;height:50vh;overflow-y:auto;padding:.8rem 1rem;border-radius:1rem 1rem 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.7)}
+  .log.open div{white-space:normal;padding:.25rem 0}
+
+  @keyframes pop-in{from{transform:scale(.82);opacity:.4}to{transform:none;opacity:1}}
+  @keyframes screen-in{from{opacity:0}to{opacity:1}}
+  .pop{animation:pop-in .2s ease-out}
+  .screen.active{animation:screen-in .16s ease-out}
+  @media (prefers-reduced-motion:reduce){.pop,.screen.active,.card.vulnerable{animation:none}}
+
+  /* Téléphone à l'horizontale : plateau à gauche, main à droite. */
+  @media (orientation:landscape) and (max-height:540px){
+    #game-screen{max-width:none}
+    #game-screen.active{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:.8rem}
+    #game-screen .board{grid-column:1;grid-row:1 / 5}
+    #game-screen .game-top,#game-screen .turn-banner,#game-screen .hand-zone,#game-screen .log{grid-column:2}
+    #game-screen .hand-zone{align-self:end}
+    .hand-cards{--hh:clamp(2.6rem,17vh,4.2rem)}
+  }
 
   /* ── Cover (hotseat) ── */
   #cover{position:fixed;inset:0;background:#05060f;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;text-align:center;padding:1rem}
@@ -162,6 +216,7 @@
 
   /* ── Fin de manche / partie ── */
   .result-row{display:flex;flex-direction:column;gap:.5rem;background:var(--panel);padding:.6rem .9rem;border-radius:.6rem;margin-bottom:.5rem}
+  .result-row.winner .delta-pos{color:inherit}
   .result-row.winner{background:var(--gold);color:#20240a;font-weight:700}
   .result-header{display:flex;justify-content:space-between;width:100%}
   .delta-pos{color:var(--ok);font-weight:700}
@@ -175,6 +230,9 @@
 </style>
 </head>
 <body>
+
+<button id="lang-btn" title="Langue / Language" aria-label="Langue / Language">🌐</button>
+<div id="toast" role="status"></div>
 
 <!-- ══ CONNEXION ══ -->
 <div class="screen active" id="login-screen">
@@ -192,9 +250,9 @@
     <input class="field" id="auth-referral" placeholder="ABCDEF" maxlength="6" style="text-transform:uppercase">
   </div>
   <span class="field-label">Email</span>
-  <input class="field" type="email" id="auth-email" placeholder="email@exemple.com">
+  <input class="field" type="email" id="auth-email" placeholder="email@exemple.com" autocomplete="email" onkeydown="onEnter(event,doAuth)">
   <span class="field-label">Mot de passe</span>
-  <input class="field" type="password" id="auth-pwd" placeholder="••••••••">
+  <input class="field" type="password" id="auth-pwd" placeholder="••••••••" autocomplete="current-password" onkeydown="onEnter(event,doAuth)">
   <div class="err-msg" id="auth-err"></div>
   <button class="btn-main" id="auth-btn" style="width:100%;padding:.9rem" onclick="doAuth()">Se connecter</button>
   <button class="link-btn" id="forgot-pwd-link" onclick="doForgotPassword()">Mot de passe oublié ?</button>
@@ -209,14 +267,21 @@
     <span id="lobby-avatar" style="font-size:1.1rem"></span>
     <span id="lobby-pseudo-lbl"></span>
   </div>
-  <button class="mode-card" id="resume-mode-btn" style="display:none" onclick="resumeLocalGame()"><b>▶️ Reprendre la partie</b><span id="resume-mode-sub"></span></button>
+  <button id="login-badge" class="profile-badge" onclick="show('login-screen')">👤 Se connecter</button>
+  <button class="mode-card primary" id="resume-mode-btn" style="display:none" onclick="resumeLocalGame()"><b>▶️ Reprendre la partie</b><span id="resume-mode-sub"></span></button>
+  <button class="mode-card primary" id="quick-mode-btn" onclick="quickStart()"><b>🚀 Partie rapide</b><span>Vous contre 2 IA, sans réglage</span></button>
   <button class="mode-card" onclick="goLocalSetup()"><b>🎮 Jouer en local</b><span>Solo ou hotseat, avec IA — sur cet appareil</span></button>
-  <button class="mode-card" onclick="show('rules-screen')"><b>📖 Règles du jeu</b><span>Comment jouer, interception, fin de partie</span></button>
-  <button class="mode-card" onclick="goCreateRoom()"><b>➕ Créer une partie</b><span>Héberge une partie en réseau, les autres rejoignent avec un code</span></button>
-  <button class="mode-card" onclick="goJoinRoom()"><b>🔑 Rejoindre une partie</b><span>Entre le code donné par l'hôte</span></button>
-  <button class="mode-card" id="friends-mode-btn" style="display:none" onclick="show('friends-screen')"><b>👥 Mes amis</b><span id="friends-mode-sub">Gérer votre liste d'amis</span></button>
-  <button class="mode-card" onclick="show('leaderboard-screen')"><b>🏆 Classement global</b><span>Victoires, % de victoires, score moyen</span></button>
-  <button class="mode-card" onclick="show('settings-screen')"><b>⚙️ Réglages</b><span>Langue, sons</span></button>
+  <div class="menu-title">Jouer en ligne</div>
+  <div class="menu-grid">
+    <button class="mode-card" onclick="goCreateRoom()"><b>➕ Créer une partie</b><span>Obtenez un code à partager</span></button>
+    <button class="mode-card" onclick="goJoinRoom()"><b>🔑 Rejoindre une partie</b><span>Entre le code donné par l'hôte</span></button>
+  </div>
+  <div class="menu-grid menu-small">
+    <button class="mode-card" onclick="show('rules-screen')"><b>📖 Règles du jeu</b></button>
+    <button class="mode-card" onclick="show('leaderboard-screen')"><b>🏆 Classement global</b></button>
+    <button class="mode-card" id="friends-mode-btn" style="display:none" onclick="show('friends-screen')"><b>👥 Mes amis</b><span id="friends-mode-sub"></span></button>
+    <button class="mode-card" onclick="show('settings-screen')"><b>⚙️ Réglages</b></button>
+  </div>
 </div>
 
 <!-- ══ RÈGLES DU JEU ══
@@ -224,7 +289,7 @@
      total10-rules-i18n.js — la traduction se fait automatiquement au
      changement de langue, sans rien coder de plus ici. -->
 <div class="screen" id="rules-screen">
-  <button class="link-btn" style="text-align:left" onclick="show('mode-select-screen')">← Retour</button>
+  <button class="link-btn back-link" onclick="show('mode-select-screen')">← Retour</button>
   <h2>📖 Règles du jeu</h2>
 
   <h3 class="rules-h3">But du jeu</h3>
@@ -294,11 +359,16 @@
 <div class="screen" id="create-room-screen">
   <h2>Créer une partie</h2>
   <span class="field-label">Votre nom</span>
-  <input class="field" type="text" id="host-name" placeholder="Hôte">
-  <span class="field-label">Nombre d'invités humains attendus</span>
-  <input class="field" type="number" id="host-expected-guests" value="1" min="0" max="7">
-  <span class="field-label">Nombre d'IA</span>
-  <input class="field" type="number" id="host-num-ai" value="1" min="0" max="7">
+  <input class="field" type="text" id="host-name" placeholder="Hôte" maxlength="14" onkeydown="onEnter(event,onCreateRoom)">
+  <div class="setup-row">
+    <span>Nombre d'IA</span>
+    <div class="stepper">
+      <button onclick="changeHostAI(-1)" aria-label="−1">−</button>
+      <strong id="host-num-ai">1</strong>
+      <button onclick="changeHostAI(1)" aria-label="+1">+</button>
+    </div>
+  </div>
+  <div class="err-msg" id="create-err"></div>
   <button class="btn-main" style="width:100%;padding:.9rem" onclick="onCreateRoom()">Créer la salle</button>
   <button class="link-btn" onclick="show('mode-select-screen')">← Retour</button>
 </div>
@@ -307,9 +377,9 @@
 <div class="screen" id="join-room-screen">
   <h2>Rejoindre une partie</h2>
   <span class="field-label">Votre nom</span>
-  <input class="field" type="text" id="join-name" placeholder="Invité">
+  <input class="field" type="text" id="join-name" placeholder="Invité" maxlength="14">
   <span class="field-label">Code de la salle</span>
-  <input class="field" type="text" id="join-code" placeholder="ABCDEF" style="text-transform:uppercase;letter-spacing:.2rem;text-align:center;font-size:1.2rem">
+  <input class="field" type="text" id="join-code" placeholder="ABCDEF" maxlength="6" autocomplete="off" autocapitalize="characters" onkeydown="onEnter(event,onJoinRoom)" style="text-transform:uppercase;letter-spacing:.2rem;text-align:center;font-size:1.2rem">
   <div class="err-msg" id="join-err"></div>
   <button class="btn-main" style="width:100%;padding:.9rem" onclick="onJoinRoom()">Rejoindre</button>
   <button class="link-btn" onclick="show('mode-select-screen')">← Retour</button>
@@ -320,8 +390,9 @@
   <h2>Salle d'attente</h2>
   <p id="w-msg" style="color:var(--muted)"></p>
   <div class="code-display" id="w-code-box" style="display:none">
-    Code : <span id="w-code"></span>
+    <span id="w-code"></span>
   </div>
+  <button class="btn-sec" id="w-share-btn" style="width:100%;margin-bottom:.8rem;display:none" onclick="shareRoomCode()">📤 Partager le code</button>
   <div id="w-list"></div>
   <button class="btn-main" id="w-start-btn" style="width:100%;padding:.9rem;margin-top:.6rem;display:none" onclick="hostStartMatch()">Démarrer la partie</button>
 
@@ -330,7 +401,7 @@
     <div id="invite-friends-list"></div>
   </div>
 
-  <button class="link-btn" onclick="onRestart()">← Annuler</button>
+  <button class="link-btn" onclick="leaveMatch()">← Annuler</button>
 </div>
 
 <!-- ══ SETUP (local) ══ -->
@@ -355,21 +426,25 @@
 
 <!-- ══ JEU ══ -->
 <div class="screen" id="game-screen">
-  <button class="link-btn" id="game-back-btn" style="text-align:left" onclick="onGameBack()">← Menu</button>
-  <div class="round-label" id="round-label"></div>
-  <div class="scoreboard" id="scoreboard"></div>
+  <div class="game-top">
+    <button class="icon-btn" id="game-back-btn" onclick="onGameBack()" aria-label="Menu">←</button>
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="round-label" id="round-label"></div>
+  </div>
+  <div class="turn-banner" id="turn-banner" aria-live="polite"></div>
 
   <div class="board" id="board"></div>
 
-  <div class="panel-actions" id="board-actions"></div>
-
   <div class="hand-zone">
-    <div style="color:var(--muted);font-size:.8rem;margin-bottom:.4rem" id="hand-label">Votre main</div>
+    <div class="hand-head"><span id="hand-label"></span><span id="hand-progress"></span></div>
     <div class="hand-cards" id="hand-cards"></div>
-    <div class="panel-actions" id="hand-actions"></div>
+    <div class="action-bar">
+      <div class="panel-actions" id="board-actions"></div>
+      <div class="panel-actions" id="hand-actions"></div>
+    </div>
   </div>
 
-  <div class="log" id="log"></div>
+  <div class="log" id="log" onclick="this.classList.toggle('open')"></div>
 </div>
 
 <!-- ══ FIN DE MANCHE ══ -->
@@ -377,13 +452,17 @@
   <h2 id="round-end-title"></h2>
   <div id="round-end-results"></div>
   <button class="btn-main" style="width:100%;margin-top:1rem;padding:.9rem" onclick="onNextRound()">Manche suivante</button>
+  <button class="link-btn" onclick="onGameBack()">← Menu</button>
 </div>
 
 <!-- ══ FIN DE PARTIE ══ -->
 <div class="screen" id="match-end-screen">
   <h2>🏆 Partie terminée</h2>
   <div id="match-end-results"></div>
-  <button class="btn-main" style="width:100%;margin-top:1rem;padding:.9rem" onclick="onRestart()">Rejouer</button>
+  <button class="btn-main" id="replay-btn" style="width:100%;margin-top:1rem;padding:.9rem" onclick="replayMatch()">Rejouer</button>
+  <button class="link-btn" onclick="leaveMatch()">← Menu</button>
+  <h3 id="last-round-title" style="margin-top:1rem;font-size:1rem"></h3>
+  <div id="last-round-results"></div>
 </div>
 
 <!-- ══ COVER (confidentialité hotseat) ══ -->
@@ -395,7 +474,7 @@
 
 <!-- ══ AMIS ══ -->
 <div class="screen" id="friends-screen">
-  <button class="link-btn" style="text-align:left" onclick="show('mode-select-screen')">← Retour</button>
+  <button class="link-btn back-link" onclick="show('mode-select-screen')">← Retour</button>
   <h2>👥 Amis</h2>
 
   <span class="field-label">Ajouter un ami</span>
@@ -471,7 +550,7 @@
 
 <!-- ══ CLASSEMENT GLOBAL ══ -->
 <div class="screen" id="leaderboard-screen">
-  <button class="link-btn" style="text-align:left" onclick="show('mode-select-screen')">← Retour</button>
+  <button class="link-btn back-link" onclick="show('mode-select-screen')">← Retour</button>
   <h2>🏆 Classement Global</h2>
   <div style="display:flex;gap:.4rem;margin-bottom:.8rem;justify-content:center" id="lb-sort-btns">
     <button class="bsm gold" id="lb-sort-wins" onclick="lbSetSort('wins')">🥇 Victoires</button>
@@ -484,7 +563,7 @@
 
 <!-- ══ RÉGLAGES ══ -->
 <div class="screen" id="settings-screen">
-  <button class="link-btn" style="text-align:left" onclick="show('mode-select-screen')">← Retour</button>
+  <button class="link-btn back-link" onclick="show('mode-select-screen')">← Retour</button>
   <h2>⚙️ Réglages</h2>
   <div class="settings-row">
     <span>Sons</span>
@@ -492,7 +571,11 @@
   </div>
   <div class="settings-row">
     <span>Motifs pour daltoniens</span>
-    <button class="btn-sec" id="colorblind-btn" onclick="toggleColorblindMode()">👁️</button>
+    <button class="btn-sec" id="colorblind-btn" onclick="toggleColorblindMode()">Non</button>
+  </div>
+  <div class="settings-row">
+    <span>Repérer les sommes de 10 dans ma main</span>
+    <button class="btn-sec" id="helper-btn" onclick="toggleHelper()">Non</button>
   </div>
   <div class="settings-row">
     <span>Vitesse des IA</span>
@@ -796,6 +879,9 @@ function canCallBallesNeuves(G) { return G.phase === 'draw' && G.board.every(s =
 
 function callBallesNeuves(G) {
   if (!canCallBallesNeuves(G)) return { ok: false, error: 'Pas le moment.' };
+  // Paquet presque épuisé : les cartes retirées du plateau y retournent, mélangées.
+  // Sans ça, le plateau se retrouvait incomplet, voire vide (partie bloquée).
+  if (G.drawPile.length < BOARD_SIZE) G.drawPile = shuffle(G.drawPile.concat(G.board.map(s => s.card)));
   const take = Math.min(BOARD_SIZE, G.drawPile.length);
   G.board = G.drawPile.splice(0, take).map(card => ({ card, revealed: false }));
   G.vulnerableSlot = null;
@@ -836,22 +922,22 @@ function aiBestScoreAfterDiscard(hand11) {
   return best;
 }
 
+/** L'IA ne raisonne que sur ce qu'un joueur voit : la valeur d'une carte face cachée
+ *  n'est jamais consultée. Elle prend la meilleure carte visible si elle améliore sa main,
+ *  sinon elle tente sa chance avec une carte cachée au hasard. */
 function aiChooseDraw(G) {
   const hand = G.players[G.cur].hand;
-  const scored = [];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const hidden = [];
+  const visible = [];
   G.board.forEach((slot, i) => {
     if (!slot.card) return;
-    // Anticipe la meilleure défausse possible une fois la carte piochée
-    // (sinon, quand aucune carte du plateau n'aide dans l'immédiat, tous
-    // les emplacements ont le même score et le premier gagnait toujours).
-    const s = aiBestScoreAfterDiscard([...hand, slot.card]);
-    scored.push({ i, s, revealed: slot.revealed });
+    if (slot.revealed) visible.push({ i, s: aiBestScoreAfterDiscard([...hand, slot.card]) });
+    else hidden.push(i);
   });
-  const min = Math.min(...scored.map(x => x.s));
-  let ties = scored.filter(x => x.s === min);
-  const revealedTies = ties.filter(x => x.revealed); // préfère l'info certaine à égalité
-  if (revealedTies.length) ties = revealedTies;
-  return ties[Math.floor(Math.random() * ties.length)].i;
+  const best = Math.min(...visible.map(x => x.s)); // Infinity si aucune carte visible
+  if (hidden.length && best >= aiHandScore(hand)) return pick(hidden);
+  return pick(visible.filter(x => x.s === best)).i;
 }
 function aiChooseDiscard(G) {
   const hand = G.players[G.cur].hand;
@@ -908,36 +994,59 @@ const FB_API_KEY = (window.APP_CONFIG && window.APP_CONFIG.FIREBASE_KEY) || wind
 let CUR_USER = null; // {uid, email, idToken, refreshToken, tokenExpiry}
 
 async function _fbAuthSuffix() {
-  if (CUR_USER && CUR_USER.idToken) {
+  if (CUR_USER) {
     await ensureFreshToken();
-    return '?auth=' + encodeURIComponent(CUR_USER.idToken);
+    if (CUR_USER && CUR_USER.idToken) return '?auth=' + encodeURIComponent(CUR_USER.idToken);
   }
   return '';
 }
 
-async function ensureFreshToken() {
-  if (!CUR_USER || !CUR_USER.refreshToken) return;
-  if (CUR_USER.tokenExpiry && Date.now() < CUR_USER.tokenExpiry - 60000) return;
+let _refreshing = null; // un seul renouvellement à la fois, partagé par les appels simultanés
+function ensureFreshToken() {
+  if (!CUR_USER || !CUR_USER.refreshToken) return Promise.resolve();
+  if (CUR_USER.idToken && CUR_USER.tokenExpiry && Date.now() < CUR_USER.tokenExpiry - 60000) return Promise.resolve();
+  if (!_refreshing) _refreshing = _refreshToken(CUR_USER).finally(() => { _refreshing = null; });
+  return _refreshing;
+}
+
+async function _refreshToken(user) {
   try {
     const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB_API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `grant_type=refresh_token&refresh_token=${CUR_USER.refreshToken}`,
+      body: `grant_type=refresh_token&refresh_token=${user.refreshToken}`,
     });
     const d = await r.json();
     if (d.id_token) {
-      CUR_USER.idToken = d.id_token;
-      CUR_USER.refreshToken = d.refresh_token;
-      CUR_USER.tokenExpiry = Date.now() + 3600000;
+      user.idToken = d.id_token;
+      user.refreshToken = d.refresh_token;
+      user.tokenExpiry = Date.now() + 3600000;
+      if (CUR_USER === user) saveSession();
+    } else if (d.error && CUR_USER === user && /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(d.error.message)) {
+      clearSession(); // session révoquée : le menu repropose "Se connecter"
+      toast(tr('Session expirée, reconnectez-vous.'));
     }
   } catch (e) { console.warn('Token refresh failed', e); }
 }
 
-async function fbGet(path) {
-  try { const a = await _fbAuthSuffix(); const r = await fetch(DB_URL + '/' + path + '.json' + a); if (!r.ok) return null; return r.json(); } catch (e) { return null; }
+function saveSession() {
+  localStorage.setItem('total10_user', JSON.stringify({ uid: CUR_USER.uid, email: CUR_USER.email, pseudo: CUR_USER.pseudo, refreshToken: CUR_USER.refreshToken }));
 }
+
+/** Lecture qui LÈVE une erreur en cas d'échec : à utiliser quand "pas de donnée" et
+ *  "pas de réseau" ne doivent pas être confondus. */
+async function fbGetStrict(path) {
+  const a = await _fbAuthSuffix();
+  const r = await fetch(DB_URL + '/' + path + '.json' + a);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function fbGet(path) {
+  try { return await fbGetStrict(path); } catch (e) { return null; }
+}
+/** Renvoie true si l'écriture a réussi. */
 async function fbSet(path, data) {
-  try { const a = await _fbAuthSuffix(); await fetch(DB_URL + '/' + path + '.json' + a, { method: 'PUT', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } }); } catch (e) {}
+  try { const a = await _fbAuthSuffix(); const r = await fetch(DB_URL + '/' + path + '.json' + a, { method: 'PUT', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } }); return r.ok; } catch (e) { return false; }
 }
 async function fbPush(path, data) {
   try { const a = await _fbAuthSuffix(); const r = await fetch(DB_URL + '/' + path + '.json' + a, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } }); return r.json(); } catch (e) {}
@@ -1043,40 +1152,47 @@ function translateAuthError(msg) {
 
 function skipAuth() {
   CUR_USER = null;
+  localStorage.setItem('total10_started', '1');
   loadCustomColors();
+  updateLoginBadge();
   show('mode-select-screen');
   maybeShowWelcome();
 }
 
+function updateLoginBadge() {
+  document.getElementById('login-badge').style.display = CUR_USER ? 'none' : '';
+  document.getElementById('lobby-profile').style.display = CUR_USER ? 'flex' : 'none';
+  document.getElementById('friends-mode-btn').style.display = CUR_USER ? '' : 'none';
+  if (CUR_USER) document.getElementById('lobby-pseudo-lbl').textContent = CUR_USER.pseudo;
+}
+
 function onUserLoggedIn() {
+  localStorage.setItem('total10_started', '1');
+  document.getElementById('auth-btn').textContent = tr('Se connecter');
+  document.getElementById('auth-pwd').value = '';
+  // Le jeton arrive souvent avant la connexion : sans cet envoi, les amis voyaient
+  // "n'a pas activé les notifications".
+  if (window._fcmToken) updateFcmToken(window._fcmToken);
   loadFriends();
   startOnlineStatusPolling();
   loadAvatar();
   loadCustomColors();
   ensureProfileComplete();
-  const badge = document.getElementById('lobby-profile');
-  if (badge) { badge.style.display = 'flex'; document.getElementById('lobby-pseudo-lbl').textContent = CUR_USER.pseudo; }
-  const hostInp = document.getElementById('host-name'); if (hostInp) hostInp.value = CUR_USER.pseudo;
-  const joinInp = document.getElementById('join-name'); if (joinInp) joinInp.value = CUR_USER.pseudo;
+  updateLoginBadge();
   show('mode-select-screen');
   maybeShowWelcome();
 }
 
-/** Restaure la session depuis le stockage local (évite de se reconnecter à chaque ouverture). */
-async function tryRestoreSession() {
+/** Restaure la session depuis le stockage local. Immédiat et sans réseau : le jeton n'est
+ *  renouvelé qu'au premier appel Firebase, l'écran d'accueil n'attend donc jamais. */
+function tryRestoreSession() {
   try {
     const saved = JSON.parse(localStorage.getItem('total10_user') || 'null');
-    if (!saved || !saved.refreshToken) return;
-    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB_API_KEY}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `grant_type=refresh_token&refresh_token=${saved.refreshToken}`,
-    });
-    const d = await r.json();
-    if (!d.id_token) return;
-    CUR_USER = { uid: saved.uid, email: saved.email, pseudo: saved.pseudo, idToken: d.id_token, refreshToken: d.refresh_token, tokenExpiry: Date.now() + 3600000, fcmToken: window._fcmToken || null };
-    localStorage.setItem('total10_user', JSON.stringify({ uid: saved.uid, email: saved.email, pseudo: saved.pseudo, refreshToken: d.refresh_token }));
+    if (!saved || !saved.refreshToken) return false;
+    CUR_USER = { uid: saved.uid, email: saved.email, pseudo: saved.pseudo, idToken: null, refreshToken: saved.refreshToken, tokenExpiry: 0, fcmToken: window._fcmToken || null };
     onUserLoggedIn();
-  } catch (e) { /* pas de session valide — reste sur l'écran de connexion */ }
+    return true;
+  } catch (e) { return false; }
 }
 
 /* ── Parrainage (repris de 5 Rois, sans les récompenses de thème — pas encore de thèmes dans Total 10) ── */
@@ -1102,7 +1218,7 @@ async function processReferral(newUid, referralCode) {
     const referrerUid = await fbGet('referral_codes/' + referralCode.toUpperCase());
     if (!referrerUid || referrerUid === newUid) return; // code invalide ou auto-parrainage
     await fbSet('users/' + newUid + '/referredBy', referrerUid);
-    const cur = await fbGet('users/' + referrerUid + '/referralCount') || 0;
+    const cur = await fbGetStrict('users/' + referrerUid + '/referralCount') || 0;
     await fbSet('users/' + referrerUid + '/referralCount', cur + 1);
   } catch (e) { console.warn('Referral processing failed', e); }
 }
@@ -1116,11 +1232,14 @@ const NET = {
   mode: 'local', // 'local' | 'host' | 'guest'
   roomCode: null,
   myIdx: 0,       // 0 = hôte, toujours ; 1..7 = invités
-  expectedHumans: 1,
   numAI: 2,
   _guestNames: {},
   _poll: null,
   _heartbeat: null,
+  guestIdx: 0,    // invité : numéro d'inscription dans la salle (≠ siège si quelqu'un est parti)
+  _seats: {},     // hôte : numéro d'inscription -> siège
+  _lastPkt: {},   // hôte : dernier paquet envoyé à chaque invité (évite les envois identiques)
+  _sending: null, // invité : action envoyée, en attente du nouvel état
   _processedActions: {},
 };
 
@@ -1148,42 +1267,88 @@ function goLocalSetup() {
   renderSetupPlayers(); // reflète le pseudo désormais connu (si login après le premier rendu)
   show('setup-screen');
 }
+function savedPlayerName() {
+  return (CUR_USER && CUR_USER.pseudo) || localStorage.getItem('total10_name') || '';
+}
 function goCreateRoom() {
-  if (CUR_USER && CUR_USER.pseudo) document.getElementById('host-name').value = CUR_USER.pseudo;
+  document.getElementById('host-name').value = savedPlayerName();
+  document.getElementById('create-err').textContent = '';
   show('create-room-screen');
 }
 function goJoinRoom() {
-  if (CUR_USER && CUR_USER.pseudo) document.getElementById('join-name').value = CUR_USER.pseudo;
+  document.getElementById('join-name').value = savedPlayerName();
+  document.getElementById('join-err').textContent = '';
   show('join-room-screen');
+}
+let _hostAI = 1;
+function changeHostAI(d) {
+  _hostAI = Math.min(7, Math.max(0, _hostAI + d));
+  document.getElementById('host-num-ai').textContent = _hostAI;
+}
+
+function stopPoll() { if (NET._poll) { NET._poll.stopped = true; NET._poll = null; } }
+/** Boucle d'interrogation : attend la réponse avant de relancer, pour qu'une réponse
+ *  lente ne puisse jamais écraser un état plus récent. */
+function startPoll(fn, delay) {
+  stopPoll();
+  const h = { stopped: false };
+  NET._poll = h;
+  (async () => {
+    while (!h.stopped) {
+      try { await fn(h); } catch (e) { console.warn('Poll error', e); }
+      await new Promise(r => setTimeout(r, delay()));
+    }
+  })();
 }
 
 // ── Création de salle (host) ──
 function onCreateRoom() {
-  const name = document.getElementById('host-name').value.trim() || 'Hôte';
+  const typed = document.getElementById('host-name').value.trim();
+  if (typed) localStorage.setItem('total10_name', typed);
   NET.mode = 'host';
   NET.myIdx = 0;
-  NET._hostName = name;
+  NET._hostName = typed || tr('Hôte');
   NET._guestNames = {};
-  NET.expectedHumans = 1 + parseInt(document.getElementById('host-expected-guests').value || '0', 10);
-  NET.numAI = parseInt(document.getElementById('host-num-ai').value || '0', 10);
+  NET._seats = {};
+  NET.numAI = _hostAI;
+  G = null;
   show('waiting-screen');
-  document.getElementById('w-code-box').style.display = 'none';
-  document.getElementById('w-msg').textContent = 'Création de la salle...';
+  setWaitingRoom(tr('Création de la salle...'), null);
+  document.getElementById('w-list').innerHTML = '';
   document.getElementById('w-start-btn').style.display = 'none';
   _createRoomWithNewCode();
 }
 
+function setWaitingRoom(msg, code) {
+  document.getElementById('w-msg').textContent = msg;
+  document.getElementById('w-code').textContent = code || '';
+  document.getElementById('w-code-box').style.display = code ? 'flex' : 'none';
+  document.getElementById('w-share-btn').style.display = code ? '' : 'none';
+}
+
+function shareRoomCode() {
+  const text = tr('Rejoins ma partie de Total 10 ! Code :') + ' ' + NET.roomCode;
+  if (window.Android && Android.shareText) { Android.shareText(text); return; }
+  if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
+  copyText(text).then(ok => toast(ok ? tr('Code copié !') : NET.roomCode));
+}
+
 async function _createRoomWithNewCode() {
-  const code = generateCode();
-  const existing = await fbGet(ROOMS_NODE + '/' + code);
-  if (existing) { _createRoomWithNewCode(); return; }
-  NET.roomCode = code;
+  let code = generateCode();
+  while (await fbGet(ROOMS_NODE + '/' + code)) code = generateCode();
   const now = Date.now();
-  await fbSet(ROOMS_NODE + '/' + code, { hostName: NET._hostName, expectedHumans: NET.expectedHumans, numAI: NET.numAI, started: false, created: now, lastSeen: now });
-  document.getElementById('w-code').textContent = code;
-  document.getElementById('w-code-box').style.display = 'flex';
-  document.getElementById('w-msg').textContent = 'En attente des joueurs...';
+  const ok = await fbSet(ROOMS_NODE + '/' + code, { hostName: NET._hostName, numAI: NET.numAI, started: false, created: now, lastSeen: now });
+  if (NET.mode !== 'host') { if (ok) fbDel(ROOMS_NODE + '/' + code); return; } // annulé entre-temps
+  if (!ok) {
+    NET.mode = 'local';
+    show('create-room-screen');
+    document.getElementById('create-err').textContent = tr('Erreur réseau. Réessaie.');
+    return;
+  }
+  NET.roomCode = code;
+  setWaitingRoom(tr('En attente des joueurs...'), code);
   updateWaitingList();
+  checkCanStart();
   _startHostPolling();
   _cleanOldRooms();
   renderInviteFriends();
@@ -1213,7 +1378,7 @@ function updateWaitingList() {
   const addRow = (name, tag) => {
     const row = document.createElement('div');
     row.className = 'player-row';
-    row.innerHTML = `<span style="flex:1">${name}</span><span style="color:var(--muted);font-size:.8rem">${tag}</span>`;
+    row.innerHTML = `<span style="flex:1">${esc(name)}</span><span style="color:var(--muted);font-size:.8rem">${tag}</span>`;
     el.appendChild(row);
   };
   addRow(NET._hostName || 'Hôte', 'Hôte');
@@ -1222,152 +1387,189 @@ function updateWaitingList() {
 }
 
 function checkCanStart() {
-  const n = 1 + Object.keys(NET._guestNames).length;
-  document.getElementById('w-start-btn').style.display = n >= 2 || NET.numAI >= 2 ? 'block' : 'none';
   // Total 10 nécessite au moins 2 joueurs ; l'interception nécessite 3 joueurs pour s'activer.
+  const n = 1 + Object.keys(NET._guestNames).length + NET.numAI;
+  document.getElementById('w-start-btn').style.display = n >= 2 ? 'block' : 'none';
 }
 
 function _startHostPolling() {
-  if (NET._poll) clearInterval(NET._poll);
   if (NET._heartbeat) clearInterval(NET._heartbeat);
   NET._heartbeat = setInterval(() => {
     if (NET.roomCode && NET.mode === 'host') fbSet(ROOMS_NODE + '/' + NET.roomCode + '/lastSeen', Date.now());
   }, 30000);
-  NET._poll = setInterval(async () => {
-    if (!NET.roomCode) return;
-    try {
-      const guests = await fbGet(ROOMS_NODE + '/' + NET.roomCode + '/guests');
-      if (guests && typeof guests === 'object') {
-        for (const [idx, g] of Object.entries(guests)) {
-          const i = parseInt(idx, 10);
-          if (i > 0 && !NET._guestNames[i]) {
-            NET._guestNames[i] = (g && g.name) || ('Joueur ' + (i + 1));
-            updateWaitingList();
-            checkCanStart();
-          }
-        }
+  startPoll(async h => {
+    const room = ROOMS_NODE + '/' + NET.roomCode;
+    const [guests, actions] = await Promise.all([
+      fbGetStrict(room + '/guests'),
+      G ? fbGet(room + '/actions') : null,
+    ]);
+    if (h.stopped) return;
+    if (!G) {
+      const names = {};
+      for (const [idx, g] of Object.entries(guests || {})) {
+        if (g && +idx > 0) names[+idx] = g.name || (tr('Joueur') + ' ' + (+idx + 1));
       }
-      if (G) {
-        const actions = await fbGet(ROOMS_NODE + '/' + NET.roomCode + '/actions');
-        if (actions && typeof actions === 'object') {
-          for (const [key, msg] of Object.entries(actions)) {
-            if (NET._processedActions[key]) continue;
-            NET._processedActions[key] = true;
-            fbDel(ROOMS_NODE + '/' + NET.roomCode + '/actions/' + key);
-            applyNetworkAction(msg, msg.playerIdx);
-          }
-        }
+      if (JSON.stringify(names) !== JSON.stringify(NET._guestNames)) {
+        NET._guestNames = names; // reflète aussi les départs
+        updateWaitingList();
+        checkCanStart();
       }
-    } catch (e) { console.error('Poll error:', e); }
-  }, 800);
+      return;
+    }
+    for (const [key, msg] of Object.entries(actions || {})) {
+      if (NET._processedActions[key]) continue;
+      NET._processedActions[key] = true;
+      fbDel(room + '/actions/' + key);
+      applyNetworkAction(msg, msg.playerIdx);
+    }
+    for (const idx of Object.keys(NET._seats)) {
+      if (!guests || !guests[idx]) { const seat = NET._seats[idx]; delete NET._seats[idx]; replaceByAI(seat); }
+    }
+  }, () => G ? 500 : 1000);
+}
+
+/** Un invité a quitté : une IA reprend son siège, sinon la partie resterait bloquée. */
+function replaceByAI(seat) {
+  const p = G.players[seat];
+  p.isHuman = false;
+  logMsg(tr('{n} a quitté — une IA prend le relais.', { n: p.name }));
+  if (G.phase === 'roundEnd' || G.phase === 'matchEnd') return;
+  if (G.phase === 'interceptSwap' && G.intercepting === seat) {
+    resolveInterceptSwap(G, aiChooseSwapOutCard(p.hand, G.board[G.vulnerableSlot].card));
+    afterDiscard();
+  } else if (G.phase === 'declare' && G.declarant === seat) {
+    handleDeclareEntry();
+  } else if (G.cur === seat && (G.phase === 'draw' || G.phase === 'discard')) {
+    maybeCoverThenContinue();
+  } else {
+    renderGame();
+  }
 }
 
 function hostStartMatch() {
-  const configs = [{ id: 'p0', name: NET._hostName || 'Hôte', isHuman: true }];
+  const configs = [{ id: 'p0', name: NET._hostName, isHuman: true }];
+  NET._seats = {};
   Object.entries(NET._guestNames).sort((a, b) => a[0] - b[0]).forEach(([idx, name]) => {
+    NET._seats[idx] = configs.length;
     configs.push({ id: 'p' + idx, name, isHuman: true });
   });
-  const humanCount = configs.length;
-  const maxAI = Math.min(NET.numAI, 8 - humanCount);
-  for (let i = 0; i < maxAI; i++) configs.push({ id: 'ai' + i, name: 'IA ' + (i + 1), isHuman: false });
+  const maxAI = Math.min(NET.numAI, 8 - configs.length);
+  for (let i = 0; i < maxAI; i++) configs.push({ id: 'ai' + i, name: tr('IA') + ' ' + (i + 1), isHuman: false });
 
   fbSet(ROOMS_NODE + '/' + NET.roomCode + '/started', true);
-  G = initMatch(configs);
-  startRound(G);
-  selCard = null;
-  document.getElementById('log').innerHTML = '';
-  logMsg(`Manche 1 — ${G.players[G.starterIdx].name} commence.`);
-  show('game-screen');
-  renderGame();
-  maybeCoverThenContinue();
+  startMatch(configs);
 }
 
 // ── Rejoindre une salle (guest) ──
-function onJoinRoom() {
+async function onJoinRoom() {
+  const errEl = document.getElementById('join-err');
+  const typed = document.getElementById('join-name').value.trim();
   const code = document.getElementById('join-code').value.trim().toUpperCase();
-  if (code.length !== 6) { document.getElementById('join-err').textContent = 'Le code doit faire 6 lettres.'; return; }
+  errEl.textContent = '';
+  if (code.length !== 6) { errEl.textContent = tr('Le code doit faire 6 lettres.'); return; }
+  if (typed) localStorage.setItem('total10_name', typed);
   NET.mode = 'guest';
   NET.roomCode = code;
+  G = null;
   show('waiting-screen');
-  document.getElementById('w-code-box').style.display = 'none';
+  setWaitingRoom(tr('Connexion en cours...'), null);
   document.getElementById('w-start-btn').style.display = 'none';
-  document.getElementById('w-msg').textContent = 'Connexion en cours...';
   document.getElementById('w-list').innerHTML = '';
-  _joinRoom();
+  const err = await _joinRoom(code, typed || tr('Invité'));
+  if (err && NET.mode === 'guest' && NET.roomCode === code) {
+    // Retour direct au formulaire, code conservé, pour corriger sans tout ressaisir.
+    NET.mode = 'local'; NET.roomCode = null;
+    show('join-room-screen');
+    errEl.textContent = tr(err);
+  }
 }
 
-async function _joinRoom() {
-  const name = document.getElementById('join-name').value.trim() || 'Invité';
-  const room = await fbGet(ROOMS_NODE + '/' + NET.roomCode);
-  if (!room) { document.getElementById('w-msg').textContent = 'Code introuvable.'; return; }
-  if (room.started) { document.getElementById('w-msg').textContent = 'Cette partie est déjà en cours.'; return; }
+/** Renvoie un message d'erreur, ou null si la connexion a réussi. */
+async function _joinRoom(code, name) {
+  const path = ROOMS_NODE + '/' + code;
+  let room;
+  try { room = await fbGetStrict(path); } catch (e) { return 'Erreur réseau. Réessaie.'; }
+  if (!room) return 'Code introuvable.';
+  if (room.started) return 'Cette partie est déjà en cours.';
   const guests = room.guests || {};
-  const used = Object.keys(guests).map(Number);
-  let gIdx = 1; while (used.includes(gIdx) && gIdx < 8) gIdx++;
-  if (gIdx >= 8) { document.getElementById('w-msg').textContent = 'La partie est complète.'; return; }
-  NET.myIdx = gIdx;
-  await fbSet(ROOMS_NODE + '/' + NET.roomCode + '/guests/' + gIdx, { name, connected: true, joined: Date.now() });
-  document.getElementById('w-msg').textContent = 'Connecté ! En attente du démarrage...';
+  let gIdx = 1; while (guests[gIdx]) gIdx++;
+  if (gIdx >= 8) return 'La partie est complète.';
+  if (NET.roomCode !== code) return null; // annulé entre-temps
+  if (!await fbSet(path + '/guests/' + gIdx, { name, connected: true, joined: Date.now() })) return 'Erreur réseau. Réessaie.';
+  if (NET.mode !== 'guest' || NET.roomCode !== code) { fbDel(path + '/guests/' + gIdx); return null; }
+  NET.guestIdx = NET.myIdx = gIdx;
+  document.getElementById('w-msg').textContent = tr('Connecté ! En attente du démarrage...');
   _startGuestPolling(gIdx);
+  return null;
 }
 
 function _startGuestPolling(gIdx) {
-  if (NET._poll) clearInterval(NET._poll);
   let lastState = null;
   let nullCount = 0;
-  const MAX_NULL_BEFORE_DISCONNECT = 5; // ~4s de silence anormal (après une partie déjà en cours)
-  NET._poll = setInterval(async () => {
-    if (!NET.roomCode) return;
-    const state = await fbGet(ROOMS_NODE + '/' + NET.roomCode + '/state/' + gIdx);
+  const MAX_NULL_BEFORE_DISCONNECT = 5; // silence prolongé = salle supprimée par l'hôte
+  startPoll(async h => {
+    const room = ROOMS_NODE + '/' + NET.roomCode;
+    const state = await fbGetStrict(room + '/state/' + gIdx);
+    if (h.stopped) return;
     if (!state) {
-      // Avant le démarrage de la partie, l'absence d'état est normale (on attend
-      // encore l'hôte). Ce n'est un signe de déconnexion que si une partie était
-      // déjà en cours et que le silence se prolonge.
-      if (G !== null) {
-        nullCount++;
-        if (nullCount >= MAX_NULL_BEFORE_DISCONNECT) {
-          clearInterval(NET._poll); NET._poll = null;
-          logMsg("⚠️ L'hôte s'est déconnecté.");
-          show('waiting-screen');
-          document.getElementById('w-code-box').style.display = 'none';
-          document.getElementById('w-start-btn').style.display = 'none';
-          document.getElementById('w-msg').textContent = "L'hôte s'est déconnecté. La partie est terminée.";
-        }
-      }
+      // Avant le démarrage, l'absence d'état est normale tant que la salle existe encore.
+      if (G === null && await fbGetStrict(room + '/created')) { nullCount = 0; return; }
+      if (h.stopped || ++nullCount < MAX_NULL_BEFORE_DISCONNECT) return;
+      stopPoll();
+      show('waiting-screen');
+      setWaitingRoom(tr("L'hôte s'est déconnecté. La partie est terminée."), null);
       return;
     }
     nullCount = 0;
     const s = JSON.stringify(state);
     if (s === lastState) return;
     lastState = s;
-    if (state.t === 'state') {
-      const wasGame = G !== null;
-      applyPacketToG(state);
-      if (!wasGame) show('game-screen');
-      selCard = null;
-      renderGame();
-      if (state.phase === 'roundEnd' || state.phase === 'matchEnd') {
-        playGoOutSound();
-        if (state.lastRoundResult) renderRoundEndResults(state.lastRoundResult);
-        show(state.matchOver ? 'match-end-screen' : 'round-end-screen');
-        if (state.matchOver) renderMatchEndResults();
-      }
-    }
-  }, 800);
+    if (state.t === 'state') handleGuestState(state);
+  }, () => G ? 500 : 1000);
 }
 
-/** Envoie une action au host (invité uniquement). */
+function handleGuestState(state) {
+  const wasMyTurn = !!G && canHumanAct() && G.phase === 'draw';
+  NET._sending = null;
+  NET.myIdx = state.myIdx;
+  applyPacketToG(state);
+  const me = G.players[NET.myIdx];
+  if (!me.hand.some(c => c.id === selCard)) selCard = null;
+  if (G.phase === 'roundEnd' || G.phase === 'matchEnd') {
+    playGoOutSound();
+    if (state.matchOver) showMatchEnd(); else showRoundEnd();
+    return;
+  }
+  // Indispensable aussi en cours de partie : c'est ce qui sort l'invité de l'écran de fin de manche.
+  if (!document.getElementById('game-screen').classList.contains('active')) show('game-screen');
+  renderGame();
+  if (canHumanAct() && G.phase === 'draw' && !wasMyTurn) { playTurnSound(); vibrateTurn(); }
+}
+
+/** Envoie une action au host (invité uniquement). Une seule action à la fois : l'écran
+ *  indique "Envoi…" jusqu'au nouvel état (ou 4 s, si l'action a été refusée). */
 function gsend(msg) {
-  if (NET.mode !== 'guest' || !NET.roomCode) return;
+  if (NET.mode !== 'guest' || !NET.roomCode || NET._sending) return false;
+  const token = NET._sending = {};
+  setTimeout(() => { if (NET._sending === token) { NET._sending = null; if (G && NET.mode === 'guest') renderGame(); } }, 4000);
   fbPush(ROOMS_NODE + '/' + NET.roomCode + '/actions', Object.assign({}, msg, { playerIdx: NET.myIdx }));
+  selCard = null;
+  renderGame();
+  return true;
 }
 
 /** Diffuse l'état courant à chaque invité (vue privée : sa main réelle, celle des
  *  autres réduite à un compte de cartes). Appelé uniquement côté host. */
 function broadcast() {
   if (NET.mode !== 'host' || !G || !NET.roomCode) return;
-  for (let gi = 1; gi < NET.expectedHumans; gi++) {
-    fbSet(ROOMS_NODE + '/' + NET.roomCode + '/state/' + gi, buildPkt(gi));
+  for (const [idx, seat] of Object.entries(NET._seats)) {
+    const pkt = buildPkt(seat);
+    const json = JSON.stringify(pkt);
+    if (NET._lastPkt[idx] === json) continue;
+    NET._lastPkt[idx] = json;
+    fbSet(ROOMS_NODE + '/' + NET.roomCode + '/state/' + idx, pkt).then(ok => {
+      if (!ok && NET._lastPkt[idx] === json) delete NET._lastPkt[idx]; // sera renvoyé au prochain rendu
+    });
   }
 }
 
@@ -1403,23 +1605,26 @@ function buildPkt(pi) {
  *  paquet reçu du host. Les autres mains sont des cartes-placeholders (comptage
  *  correct, valeurs inconnues) — jamais utilisées autrement que pour l'affichage. */
 function applyPacketToG(pkt) {
+  // Firebase ne stocke ni null, ni {} ni [] : ces champs arrivent absents, il faut les rétablir.
+  const orNull = v => v === undefined ? null : v;
+  const res = pkt.lastRoundResult;
   G = {
     round: pkt.round,
     phase: pkt.phase,
     cur: pkt.cur,
-    declarant: pkt.declarant,
-    declareContext: pkt.declareContext,
-    pendingSlot: pkt.pendingSlot,
-    vulnerableSlot: pkt.vulnerableSlot,
-    vulnerableOwner: pkt.vulnerableOwner,
-    vulnerableExcludedNext: pkt.vulnerableExcludedNext,
-    intercepting: pkt.intercepting,
+    declarant: orNull(pkt.declarant),
+    declareContext: orNull(pkt.declareContext),
+    pendingSlot: orNull(pkt.pendingSlot),
+    vulnerableSlot: orNull(pkt.vulnerableSlot),
+    vulnerableOwner: orNull(pkt.vulnerableOwner),
+    vulnerableExcludedNext: orNull(pkt.vulnerableExcludedNext),
+    intercepting: orNull(pkt.intercepting),
     board: pkt.board.map(s => s.empty ? { card: null, revealed: false } : { card: s.card || { suit: 'bleu', val: 0 }, revealed: s.revealed }),
     players: pkt.players.map((p, i) => ({
       name: p.name, isHuman: p.isHuman, score: p.score,
-      hand: i === pkt.myIdx ? pkt.myHand : Array.from({ length: p.handCount }, () => ({ suit: 'bleu', val: 0 })),
+      hand: i === pkt.myIdx ? (pkt.myHand || []) : Array.from({ length: p.handCount }, () => ({ suit: 'bleu', val: 0 })),
     })),
-    lastRoundResult: pkt.lastRoundResult,
+    lastRoundResult: res ? { ...res, results: res.results.map(r => ({ ...r, usedSets: r.usedSets || {}, leftover: r.leftover || [] })) } : null,
   };
 }
 
@@ -1433,7 +1638,7 @@ function applyNetworkAction(msg, senderIdx) {
       const r = drawFromBoard(G, msg.slotIdx);
       if (!r.ok) return;
       clearInterceptTimers();
-      logMsg(`${G.players[senderIdx].name} pioche à l'emplacement ${msg.slotIdx + 1}.`);
+      logMsg(tr('{n} : pioche une carte.', { n: G.players[senderIdx].name }));
       playDrawSound();
       renderGame();
       break;
@@ -1443,7 +1648,7 @@ function applyNetworkAction(msg, senderIdx) {
       const r = callBallesNeuves(G);
       if (!r.ok) return;
       clearInterceptTimers();
-      logMsg(`${G.players[senderIdx].name} annonce "Balles neuves" !`);
+      logMsg(tr('{n} : « Balles neuves » !', { n: G.players[senderIdx].name }));
       renderGame();
       break;
     }
@@ -1451,7 +1656,7 @@ function applyNetworkAction(msg, senderIdx) {
       if (senderIdx !== G.cur || G.phase !== 'discard') return;
       const r = discardToBoard(G, msg.cardId, G.pendingSlot);
       if (!r.ok) return;
-      logMsg(`${G.players[senderIdx].name} défausse une carte.`);
+      logDiscard(senderIdx);
       playDiscardSound();
       afterDiscard();
       break;
@@ -1460,7 +1665,7 @@ function applyNetworkAction(msg, senderIdx) {
       if (senderIdx !== G.cur || G.phase !== 'discard') return;
       const r = discardToBoard(G, msg.cardId, G.pendingSlot);
       if (!r.ok) return;
-      logMsg(`${G.players[senderIdx].name} défausse une carte.`);
+      logDiscard(senderIdx);
       playDiscardSound();
       const rDeclare = declareTotal10(G);
       if (rDeclare.success) { handleRoundEnd(rDeclare.winnerIdx); break; }
@@ -1471,7 +1676,7 @@ function applyNetworkAction(msg, senderIdx) {
       if (senderIdx !== G.declarant || G.phase !== 'declare') return;
       const r = declareTotal10(G);
       if (r.success) { handleRoundEnd(r.winnerIdx); break; }
-      logMsg(`❌ La main de ${G.players[senderIdx].name} n'est pas valide.`);
+      logMsg('❌ ' + tr("La main n'est pas valide") + ' — ' + G.players[senderIdx].name);
       afterDeclineContinue();
       break;
     }
@@ -1494,7 +1699,7 @@ function applyNetworkAction(msg, senderIdx) {
       if (G.phase !== 'interceptSwap' || G.intercepting !== senderIdx) return;
       const r = resolveInterceptSwap(G, msg.cardId);
       if (!r.ok) return;
-      logMsg(`⚡ ${G.players[senderIdx].name} intercepte la carte !`);
+      logMsg('⚡ ' + tr('{n} : intercepte la carte !', { n: G.players[senderIdx].name }));
       playDiscardSound();
       handleDeclareEntry();
       scheduleInterceptTimers();
@@ -1506,6 +1711,7 @@ function applyNetworkAction(msg, senderIdx) {
       break;
     }
     case 'resync': {
+      NET._lastPkt = {};
       renderGame();
       break;
     }
@@ -1538,9 +1744,9 @@ async function searchFriend() {
   const pseudo = profile.pseudo || q;
   const alreadyFriend = _friendsData[uid];
   res.innerHTML = `<div class="friend-row">
-    <div class="friend-av" style="background:${friendColor(pseudo)}">${pseudo[0].toUpperCase()}</div>
-    <span class="friend-name" style="flex:1">${pseudo}</span>
-    ${alreadyFriend ? '<span style="color:var(--muted);font-size:.75rem">Déjà ami</span>' : `<button class="fbtn green" onclick="sendFriendRequest('${uid}','${pseudo}')">+ Ajouter</button>`}
+    <div class="friend-av" style="background:${friendColor(pseudo)}">${esc(pseudo[0].toUpperCase())}</div>
+    <span class="friend-name" style="flex:1">${esc(pseudo)}</span>
+    ${alreadyFriend ? '<span style="color:var(--muted);font-size:.75rem">Déjà ami</span>' : `<button class="fbtn green" onclick="sendFriendRequest(${jsArg(uid)},${jsArg(pseudo)})">+ Ajouter</button>`}
   </div>`;
 }
 
@@ -1575,12 +1781,12 @@ async function renderInviteFriends() {
     const online = statuses[i];
     const already = NET._invitedUids && NET._invitedUids.has(uid);
     return `<div class="friend-row">
-      <div class="friend-av" style="background:${friendColor(f.pseudo)}">${f.pseudo[0].toUpperCase()}</div>
+      <div class="friend-av" style="background:${friendColor(f.pseudo)}">${esc(f.pseudo[0].toUpperCase())}</div>
       <div style="flex:1">
-        <div class="friend-name">${f.pseudo}</div>
+        <div class="friend-name">${esc(f.pseudo)}</div>
         <div class="friend-status${online ? ' online' : ''}">${online ? 'En ligne' : 'Hors ligne'}</div>
       </div>
-      <button class="fbtn${already ? ' done' : ''}" ${already ? 'disabled' : ''} onclick="sendFriendInvite('${uid}','${f.pseudo}')">${already ? 'Invité ✓' : 'Inviter'}</button>
+      <button class="fbtn${already ? ' done' : ''}" ${already ? 'disabled' : ''} onclick="sendFriendInvite(${jsArg(uid)},${jsArg(f.pseudo)})">${already ? 'Invité ✓' : 'Inviter'}</button>
     </div>`;
   }).join('');
 }
@@ -1600,10 +1806,10 @@ async function renderFriendRequests() {
   if (!entries.length) { sec.style.display = 'none'; return; }
   sec.style.display = 'block';
   list.innerHTML = entries.map(([uid, req]) => `<div class="friend-row">
-    <div class="friend-av" style="background:${friendColor(req.from)}">${req.from[0].toUpperCase()}</div>
-    <span class="friend-name" style="flex:1">${req.from}</span>
-    <button class="fbtn green" onclick="acceptFriend('${uid}','${req.from}')">✓</button>
-    <button class="fbtn red" onclick="declineFriend('${uid}')">✗</button>
+    <div class="friend-av" style="background:${friendColor(req.from)}">${esc(req.from[0].toUpperCase())}</div>
+    <span class="friend-name" style="flex:1">${esc(req.from)}</span>
+    <button class="fbtn green" onclick="acceptFriend(${jsArg(uid)},${jsArg(req.from)})">✓</button>
+    <button class="fbtn red" onclick="declineFriend(${jsArg(uid)})">✗</button>
   </div>`).join('');
 }
 
@@ -1636,16 +1842,16 @@ function renderFriendsList() {
   const entries = Object.entries(_friendsData);
   const sub = document.getElementById('friends-mode-sub');
   const btn = document.getElementById('friends-mode-btn');
-  if (btn) btn.style.display = CUR_USER ? 'block' : 'none';
+  if (btn) btn.style.display = CUR_USER ? '' : 'none';
   if (!entries.length) {
     list.innerHTML = "<div style=\"color:var(--muted);font-size:.85rem;padding:.5rem\">Aucun ami pour l'instant</div>";
     if (sub) sub.textContent = "Gérer votre liste d'amis";
     return;
   }
   list.innerHTML = entries.map(([uid, f]) => `<div class="friend-row">
-    <div class="friend-av" style="background:${friendColor(f.pseudo)}">${f.pseudo[0].toUpperCase()}</div>
-    <div style="flex:1"><div class="friend-name">${f.pseudo}</div></div>
-    <button class="fbtn red" onclick="removeFriend('${uid}')">Retirer</button>
+    <div class="friend-av" style="background:${friendColor(f.pseudo)}">${esc(f.pseudo[0].toUpperCase())}</div>
+    <div style="flex:1"><div class="friend-name">${esc(f.pseudo)}</div></div>
+    <button class="fbtn red" onclick="removeFriend(${jsArg(uid)})">Retirer</button>
   </div>`).join('');
   if (sub) sub.textContent = entries.length + ' ami' + (entries.length > 1 ? 's' : '');
   renderFriendsListWithStatus(); // charge le statut en ligne en arrière-plan
@@ -1660,14 +1866,14 @@ async function renderFriendsListWithStatus() {
   list.innerHTML = entries.map(([uid, f], i) => {
     const online = statuses[i] === 'online';
     return `<div class="friend-row">
-      <div class="friend-av" style="background:${friendColor(f.pseudo)}">${f.pseudo[0].toUpperCase()}</div>
-      <div style="flex:1"><div class="friend-name">${f.pseudo}</div></div>
+      <div class="friend-av" style="background:${friendColor(f.pseudo)}">${esc(f.pseudo[0].toUpperCase())}</div>
+      <div style="flex:1"><div class="friend-name">${esc(f.pseudo)}</div></div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.25rem">
         <div style="display:flex;align-items:center;gap:.35rem">
           <span class="friend-status-dot ${online ? 'online' : ''}"></span>
           <span class="friend-status-txt ${online ? 'online' : ''}">${online ? 'En ligne' : 'Hors ligne'}</span>
         </div>
-        <button class="fbtn red" onclick="removeFriend('${uid}')">Retirer</button>
+        <button class="fbtn red" onclick="removeFriend(${jsArg(uid)})">Retirer</button>
       </div>
     </div>`;
   }).join('');
@@ -1747,10 +1953,14 @@ function onFcmMessage(data) {
   } catch (e) {}
 }
 
-/** Pré-remplit le code (et le pseudo) et amène directement sur l'écran "Rejoindre". */
+/** Rejoint directement la salle si le nom du joueur est connu ; sinon, il ne reste que lui à saisir. */
 function _autoJoinRoom(code) {
+  if (NET.mode !== 'local') { if (!leaveMatch()) return; }
+  else if (G) onGameBack(); // la partie locale en cours reste sauvegardée
+  document.getElementById('welcome-modal').classList.remove('active');
   goJoinRoom();
   document.getElementById('join-code').value = String(code).toUpperCase();
+  if (savedPlayerName()) onJoinRoom(); // nom déjà connu : rien d'autre à demander
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1885,13 +2095,16 @@ function closeProfileModal() {
   document.getElementById('profile-modal').classList.remove('active');
 }
 
-function doLogout() {
-  closeProfileModal();
+function clearSession() {
   if (_onlineInterval) { clearInterval(_onlineInterval); _onlineInterval = null; }
   CUR_USER = null;
   localStorage.removeItem('total10_user');
-  document.getElementById('lobby-profile').style.display = 'none';
-  const fbtn = document.getElementById('friends-mode-btn'); if (fbtn) fbtn.style.display = 'none';
+  updateLoginBadge();
+}
+
+function doLogout() {
+  closeProfileModal();
+  clearSession();
   show('login-screen');
 }
 
@@ -1908,8 +2121,7 @@ async function loadReferralData() {
 function copyReferralCode() {
   const code = CUR_USER?.referralCode;
   if (!code) return;
-  const text = `Rejoins-moi sur Total 10 ! Code : ${code}`;
-  if (navigator.clipboard) navigator.clipboard.writeText(text);
+  copyText(`Rejoins-moi sur Total 10 ! Code : ${code}`);
   const btn = document.getElementById('pm-ref-copy');
   if (btn) { btn.textContent = '✅ Copié !'; setTimeout(() => btn.textContent = 'Copier', 2000); }
 }
@@ -1926,7 +2138,8 @@ async function renderReferralInProfile() {
 async function ensureProfileComplete() {
   if (!CUR_USER) return;
   try {
-    const profile = await fbGet('users/' + CUR_USER.uid) || {};
+    // Lecture stricte : hors ligne, on ne doit pas croire que le pseudo manque.
+    const profile = await fbGetStrict('users/' + CUR_USER.uid) || {};
     if (!profile.pseudo) document.getElementById('fixprofile-modal').classList.add('active');
   } catch (e) {}
 }
@@ -1984,7 +2197,8 @@ async function updateLeaderboard(players) {
     const myScore = myEntry.score;
     const topScore = Math.max(...players.map(p => p.score));
     const won = myScore === topScore;
-    const cur = await fbGet('total10_leaderboard/' + CUR_USER.uid) || { wins: 0, games: 0, totalScore: 0 };
+    // Lecture stricte : une coupure réseau ne doit pas remettre les statistiques à zéro.
+    const cur = await fbGetStrict('total10_leaderboard/' + CUR_USER.uid) || { wins: 0, games: 0, totalScore: 0 };
     const newEntry = {
       pseudo: CUR_USER.pseudo,
       avatar: _myAvatar || '🃏',
@@ -2078,8 +2292,8 @@ function renderLeaderboard(data) {
     row.className = 'lb-row' + (i === 0 ? ' top1' : '') + (isMe ? ' me' : '');
     row.innerHTML = `
       <div class="lb-rank">${medals[i] || (i + 1)}</div>
-      <div class="lb-av">${e.avatar}</div>
-      <div class="lb-name-wrap"><span class="lb-name">${e.pseudo}</span>${isMe ? ' <span style="font-size:.6rem;color:var(--gold)">(toi)</span>' : ''}</div>
+      <div class="lb-av">${esc(e.avatar)}</div>
+      <div class="lb-name-wrap"><span class="lb-name">${esc(e.pseudo)}</span>${isMe ? ' <span style="font-size:.6rem;color:var(--gold)">(toi)</span>' : ''}</div>
       <div class="lb-stats">
         <div class="lb-main">${_lbSort === 'avg' ? e.avgScore + ' ' + crT('pts') + ' ' + crT('moy.') : _lbSort === 'pct' ? e.pct + '% ' + crT('victoires') : e.wins + ' ' + crT(e.wins > 1 ? 'victoires' : 'victoire')}</div>
         <div class="lb-sub">${e.games} ${crT(e.games > 1 ? 'parties' : 'partie')} · ${e.pct}% · ${crT('moy.')} ${e.avgScore}</div>
@@ -2166,8 +2380,22 @@ let _colorblindMode = localStorage.getItem('total10_colorblind') === '1';
 function toggleColorblindMode() {
   _colorblindMode = !_colorblindMode;
   localStorage.setItem('total10_colorblind', _colorblindMode ? '1' : '0');
-  const b = document.getElementById('colorblind-btn'); if (b) b.classList.toggle('on', _colorblindMode);
+  setToggle(document.getElementById('colorblind-btn'), _colorblindMode);
   if (G) renderGame(); // pour voir l'effet immédiatement sur une partie en cours
+}
+
+function setToggle(btn, on) {
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', on);
+  btn.textContent = on ? 'Oui' : 'Non';
+}
+
+// Souligne dans la main les cartes qui forment déjà une somme de 10.
+let _helper = localStorage.getItem('total10_helper') !== '0';
+function toggleHelper() {
+  _helper = !_helper;
+  localStorage.setItem('total10_helper', _helper ? '1' : '0');
+  setToggle(document.getElementById('helper-btn'), _helper);
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -2412,15 +2640,71 @@ function renderLanguageGrid() {
 
 let G = null;
 let selCard = null;      // id de la carte de main sélectionnée pour défausse
-let coverPending = false; // vrai si on attend un tap "Voir mon jeu" avant de rendre la main</new_str>
+let coverPending = false; // vrai si on attend un tap "Voir mon jeu" avant de rendre la main
+
+/** Traduit une phrase à trous : tr('{n} : pioche une carte.', { n: 'Léa' }). */
+function tr(fr, vars) {
+  let t = window.crT ? window.crT(fr) : fr;
+  for (const k in vars || {}) t = t.split('{' + k + '}').join(vars[k]);
+  return t;
+}
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/** Argument sûr pour un onclick="..." écrit dans du HTML. */
+function jsArg(v) { return esc(JSON.stringify(String(v))); }
+function onEnter(e, fn) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); fn(); } }
+
+let _toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('on'), 2500);
+}
+
+/** navigator.clipboard n'existe pas toujours dans la WebView : repli sur execCommand. */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
+/** Bouton Retour d'Android (appelé depuis MainActivity.kt).
+ *  Renvoie true si l'appli l'a géré, false pour laisser Android quitter. */
+function onAndroidBack() {
+  if (document.getElementById('fixprofile-modal').classList.contains('active')) return true;
+  if (document.getElementById('welcome-modal').classList.contains('active')) { closeWelcomeModal(false); return true; }
+  const modal = document.querySelector('.modal-overlay.active');
+  if (modal) { modal.classList.remove('active'); return true; }
+  const log = document.getElementById('log');
+  if (log.classList.contains('open')) { log.classList.remove('open'); return true; }
+  const id = document.querySelector('.screen.active').id;
+  if (id === 'mode-select-screen' || id === 'login-screen') return false;
+  if (id === 'game-screen' || id === 'round-end-screen') onGameBack();
+  else if (id === 'waiting-screen' || id === 'match-end-screen') leaveMatch();
+  else show('mode-select-screen');
+  return true;
+}
+
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  document.getElementById('log').classList.remove('open');
+  document.getElementById('lang-btn').style.display = (id === 'mode-select-screen' || id === 'login-screen') ? '' : 'none';
   if (id === 'settings-screen') {
     renderLanguageGrid();
     const b = document.getElementById('sound-btn'); if (b) b.textContent = _soundEnabled ? '🔊' : '🔇';
-    const cb = document.getElementById('colorblind-btn'); if (cb) cb.classList.toggle('on', _colorblindMode);
+    const cb = document.getElementById('colorblind-btn'); setToggle(cb, _colorblindMode);
+    setToggle(document.getElementById('helper-btn'), _helper);
     const sp = document.getElementById('aispeed-btn'); if (sp) sp.textContent = AI_SPEED_LABELS[_aiSpeed];
   }
   if (id === 'mode-select-screen') updateResumeButton();
@@ -2439,6 +2723,12 @@ function closeWelcomeModal(goToRules) {
   if (goToRules) show('rules-screen');
 }
 
+/** Annonce la carte défaussée (visible de tous sur le plateau). */
+function logDiscard(idx) {
+  const c = G.board[G.vulnerableSlot].card;
+  logMsg(tr('{n} : défausse {c}.', { n: G.players[idx].name, c: tr(SUIT_LABELS[c.suit]) + ' ' + c.val }));
+}
+
 function logMsg(t) {
   const el = document.getElementById('log');
   const d = document.createElement('div');
@@ -2450,6 +2740,7 @@ function logMsg(t) {
 /* ── Setup ── */
 let setupCount = 3;
 let setupHumans = []; // bool[] indexé par siège
+let setupNames = [];  // noms saisis à la main ('' = nom par défaut), conservés quand la liste change
 
 function setupChangeCount(delta) {
   setupCount = Math.min(8, Math.max(2, setupCount + delta));
@@ -2459,9 +2750,12 @@ function setupChangeCount(delta) {
   renderSetupPlayers();
 }
 
-function defaultHumanName() {
-  return (CUR_USER && CUR_USER.pseudo) || 'Vous';
+function defaultHumanName() { return savedPlayerName() || tr('Vous'); }
+function defaultSeatName(i) {
+  if (!setupHumans[i]) return tr('IA') + ' ' + (i + 1);
+  return setupHumans.indexOf(true) === i ? defaultHumanName() : tr('Joueur') + ' ' + (i + 1);
 }
+function setupPlayerName(i) { return (setupNames[i] || '').trim() || defaultSeatName(i); }
 
 function renderSetupPlayers() {
   const wrap = document.getElementById('setup-players');
@@ -2471,7 +2765,7 @@ function renderSetupPlayers() {
     row.className = 'player-row';
     const isHuman = setupHumans[i];
     row.innerHTML = `
-      <input type="text" id="setup-name-${i}" value="${isHuman ? defaultHumanName() : 'IA ' + (i + 1)}">
+      <input type="text" maxlength="14" value="${esc(setupPlayerName(i))}" onfocus="this.select()" oninput="setupNames[${i}]=this.value">
       <button class="toggle-human ${isHuman ? 'is-human' : ''}" onclick="toggleHuman(${i})">${isHuman ? '🧑 Humain' : '🤖 IA'}</button>
     `;
     wrap.appendChild(row);
@@ -2480,28 +2774,54 @@ function renderSetupPlayers() {
 
 function toggleHuman(i) {
   setupHumans[i] = !setupHumans[i];
-  const nameInput = document.getElementById(`setup-name-${i}`);
-  if (nameInput.value === defaultHumanName() || nameInput.value === 'Vous' || nameInput.value.startsWith('IA ')) {
-    nameInput.value = setupHumans[i] ? defaultHumanName() : 'IA ' + (i + 1);
-  }
   renderSetupPlayers();
 }
 
+/** Une seule partie locale est sauvegardée : on prévient avant de la remplacer. */
+function confirmReplaceSaved() {
+  return !loadSavedGame() || confirm(tr('Une partie est en cours. La remplacer par une nouvelle ?'));
+}
+
 function onStartMatch() {
+  if (!confirmReplaceSaved()) return;
   NET.mode = 'local';
-  const configs = [];
-  for (let i = 0; i < setupCount; i++) {
-    const nameEl = document.getElementById(`setup-name-${i}`);
-    configs.push({ id: 'p' + i, name: (nameEl.value || `Joueur ${i + 1}`).trim(), isHuman: setupHumans[i] });
-  }
+  startMatch(Array.from({ length: setupCount }, (_, i) => ({ id: 'p' + i, name: setupPlayerName(i), isHuman: setupHumans[i] })));
+}
+
+/** Un seul geste depuis le menu : vous contre deux IA. */
+function quickStart() {
+  if (!confirmReplaceSaved()) return;
+  NET.mode = 'local';
+  startMatch([
+    { id: 'p0', name: defaultHumanName(), isHuman: true },
+    { id: 'p1', name: tr('IA') + ' 1', isHuman: false },
+    { id: 'p2', name: tr('IA') + ' 2', isHuman: false },
+  ]);
+}
+
+/** Lance une partie (locale, ou réseau côté hôte) avec les joueurs donnés. */
+function startMatch(configs) {
+  clearInterceptTimers();
+  clearMainFlowTimer();
   G = initMatch(configs);
   startRound(G);
   selCard = null;
+  NET._lastPkt = {};
   document.getElementById('log').innerHTML = '';
-  logMsg(`Manche 1 — ${G.players[G.starterIdx].name} commence.`);
+  logRoundStart();
   show('game-screen');
   renderGame();
   maybeCoverThenContinue();
+}
+
+function logRoundStart() {
+  logMsg(tr('Manche {r} — début : {n}.', { r: G.round, n: G.players[G.starterIdx].name }));
+}
+
+/** Rejouer immédiatement avec les mêmes joueurs. */
+function replayMatch() {
+  if (!G || NET.mode === 'guest') return; // en ligne, c'est l'hôte qui relance
+  startMatch(G.players.map(p => ({ id: p.id, name: p.name, isHuman: p.isHuman })));
 }
 
 /* ── Rendu principal ── */
@@ -2513,164 +2833,171 @@ function cardEl(card, { small = false, clickable = false, selected = false } = {
   return d;
 }
 
+let _prevBoard = [];     // aspect de chaque emplacement au rendu précédent (n'anime que ce qui change)
+let _prevDrawn = null;   // dernière carte piochée déjà animée
+
+/** Taille des cartes du plateau : la plus grande qui tienne dans la place disponible. */
+function fitBoard() {
+  const el = document.getElementById('board');
+  const w = el.clientWidth, h = el.clientHeight;
+  if (!w || !h) return;
+  const gap = 7;
+  const rows = Math.max(1, Math.ceil(G ? G.board.length / 4 : 3));
+  const bw = Math.min((w - gap * 3) / 4, (h - gap * (rows - 1) - 6) / rows / 1.5, 130);
+  el.style.setProperty('--bw', Math.floor(Math.max(24, bw)) + 'px');
+}
+window.addEventListener('resize', fitBoard);
+if (window.ResizeObserver) new ResizeObserver(fitBoard).observe(document.getElementById('board'));
+
+/** true si un joueur humain de CET appareil peut intercepter la carte en cours. */
+function humanCanIntercept() {
+  if (NET._sending) return false;
+  if (NET.mode === 'host' || NET.mode === 'guest') return canIntercept(G, NET.myIdx);
+  return G.players.some((p, i) => p.isHuman && canIntercept(G, i));
+}
+
 function renderGame() {
   if (!G) return;
-  const backBtn = document.getElementById('game-back-btn');
-  if (backBtn) backBtn.style.display = NET.mode === 'local' ? '' : 'none';
   saveLocalGame();
-  if (NET.mode === 'host') broadcast(); // chaque rendu du host reflète l'état réel -> toujours à diffuser
+  if (NET.mode === 'host') broadcast(); // n'envoie que ce qui a changé
 
-  document.getElementById('round-label').textContent = `Manche ${G.round} / ${ROUNDS_PER_MATCH}`;
+  document.getElementById('round-label').textContent = `${tr('Manche')} ${Math.min(G.round, ROUNDS_PER_MATCH)}/${ROUNDS_PER_MATCH}`;
 
-  // Scoreboard
+  // Scores
   const sb = document.getElementById('scoreboard');
   sb.innerHTML = '';
   G.players.forEach((p, i) => {
     const chip = document.createElement('div');
     chip.className = 'score-chip' + (i === G.cur ? ' cur' : '');
-    chip.textContent = `${p.name}${p.isHuman ? '' : ' 🤖'} : ${p.score}`;
+    chip.textContent = `${p.isHuman ? '' : '🤖 '}${p.name} : ${p.score}`;
     sb.appendChild(chip);
+    if (i === G.cur) sb.scrollLeft = chip.offsetLeft - sb.offsetLeft - 20;
   });
 
   // Plateau
   const board = document.getElementById('board');
   board.innerHTML = '';
   const boardClickable = canHumanAct() && G.phase === 'draw';
-  // Calculé une fois, réutilisé pour la carte vulnérable cliquable ET le bouton ci-dessous.
-  const humanEligibleToIntercept = G.vulnerableSlot !== null && (
-    (NET.mode === 'host' || NET.mode === 'guest')
-      ? canIntercept(G, NET.myIdx)
-      : G.players.some((p, i) => p.isHuman && canIntercept(G, i))
-  );
+  const interceptable = humanCanIntercept();
+  const look = [];
   G.board.forEach((slot, i) => {
     let el;
-    const isVulnerable = G.vulnerableSlot !== null && i === G.vulnerableSlot;
-    const interceptClickable = isVulnerable && humanEligibleToIntercept;
+    const isLast = G.vulnerableSlot === i;
     if (!slot.card) {
       el = document.createElement('div');
       el.className = 'card empty';
+      look[i] = 'empty';
     } else if (!slot.revealed) {
       el = document.createElement('div');
       el.className = 'card back' + (boardClickable ? ' clickable' : '');
-      if (boardClickable) el.onclick = () => onSlotClick(i);
+      look[i] = 'back';
     } else {
-      el = cardEl(slot.card, { clickable: boardClickable || interceptClickable });
-      if (boardClickable) el.onclick = () => onSlotClick(i);
+      el = cardEl(slot.card, { clickable: boardClickable || (isLast && interceptable) });
+      look[i] = slot.card.suit + slot.card.val;
     }
-    if (interceptClickable) el.onclick = onInterceptClick; // priorité à l'interception sur cette carte précise
-    if (isVulnerable) el.classList.add('vulnerable');
+    if (isLast && interceptable) { el.onclick = onInterceptClick; el.classList.add('vulnerable'); } // prioritaire sur cette carte
+    else {
+      if (slot.card && boardClickable) el.onclick = () => onSlotClick(i);
+      if (isLast) el.classList.add('last-discard');
+    }
+    if (_prevBoard[i] !== look[i] && look[i] !== 'empty') el.classList.add('pop');
     board.appendChild(el);
   });
+  _prevBoard = look;
+  fitBoard();
 
-  // Actions plateau (Balles neuves / Interception)
   const boardActions = document.getElementById('board-actions');
   boardActions.innerHTML = '';
-  if (canHumanAct() && G.phase === 'draw' && canCallBallesNeuves(G)) {
-    const b = document.createElement('button');
-    b.className = 'btn-sec';
-    b.textContent = '🔄 Balles neuves';
-    b.onclick = onBallesNeuvesClick;
-    boardActions.appendChild(b);
-  }
-  if (G.vulnerableSlot !== null) {
-    if (humanEligibleToIntercept) {
-      const b = document.createElement('button');
-      b.className = 'btn-danger';
-      b.textContent = '🖐️ Intercepter !';
-      b.onclick = onInterceptClick;
-      boardActions.appendChild(b);
-    }
-    if (G.phase !== 'interceptSwap') {
-      const note = document.createElement('div');
-      note.style.cssText = 'color:var(--muted);font-size:.8rem;margin-top:.4rem;width:100%';
-      note.textContent = "Carte défaussée interceptable…";
-      boardActions.appendChild(note);
-    }
-  }
+  if (boardClickable && canCallBallesNeuves(G)) addAction(boardActions, 'btn-sec', '🔄 Balles neuves', onBallesNeuvesClick);
+  if (interceptable) addAction(boardActions, 'btn-danger', '🖐️ Intercepter !', onInterceptClick);
 
-  // Zone de main
+  renderHand();
+}
+
+function addAction(box, cls, label, onclick, disabled) {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.textContent = label;
+  b.disabled = !!disabled;
+  b.onclick = onclick;
+  box.appendChild(b);
+}
+
+function setBanner(text, cls) {
+  const el = document.getElementById('turn-banner');
+  if (el.textContent !== text) el.textContent = text;
+  el.className = 'turn-banner' + (cls ? ' ' + cls : '');
+}
+
+/** Main du joueur, consigne et boutons. Séparé de renderGame() : choisir une carte ne
+ *  redessine que cette zone, sans toucher au plateau, à la sauvegarde ni au réseau. */
+function renderHand() {
   const handCards = document.getElementById('hand-cards');
   const handActions = document.getElementById('hand-actions');
-  const handLabel = document.getElementById('hand-label');
   handCards.innerHTML = '';
   handActions.innerHTML = '';
 
-  if (G.phase === 'declare') {
-    // Le déclarant peut être le joueur dont c'était le tour (après défausse) OU un
-    // intercepteur dont l'échange vient de compléter sa main.
-    const p = G.players[G.declarant];
-    if (isMySeat(G.declarant)) {
-      handLabel.textContent = `${crT('Main de')} ${p.name} (${p.hand.length} ${crT('cartes')})`;
-      p.hand.forEach(c => handCards.appendChild(cardEl(c, {})));
-      const bTotal = document.createElement('button');
-      bTotal.className = 'btn-main';
-      bTotal.textContent = crT('TOTAL 10 !');
-      bTotal.onclick = onDeclareClick;
-      const bPass = document.createElement('button');
-      bPass.className = 'btn-sec';
-      bPass.textContent = crT('Passer');
-      bPass.onclick = onPassClick;
-      handActions.appendChild(bTotal);
-      handActions.appendChild(bPass);
-    } else {
-      const myIdx = myPlayerIdx();
-      if (myIdx !== null && myIdx !== G.declarant) {
-        const sp = G.players[myIdx];
-        sp.hand.forEach(c => handCards.appendChild(cardEl(c, {})));
-        handLabel.textContent = `${crT('Main de')} ${sp.name} (${sp.hand.length} ${crT('cartes')}) — ${p.name} ${crT('réfléchit… 🤖')}`;
-      } else {
-        handLabel.textContent = `${p.name} ${crT('réfléchit… 🤖')}`;
-      }
-    }
-  } else if (G.phase === 'interceptSwap' && G.intercepting !== null && isMySeat(G.intercepting)) {
-    // Un humain vient de toucher la carte : "toucher, c'est jouer" — l'échange est obligatoire.
-    const p = G.players[G.intercepting];
-    handLabel.textContent = `${p.name} ${crT('intercepte — choisissez une carte à échanger')}`;
-    p.hand.forEach(c => {
-      const el = cardEl(c, { clickable: true, selected: selCard === c.id });
-      el.onclick = () => { selCard = (selCard === c.id ? null : c.id); renderGame(); };
-      handCards.appendChild(el);
-    });
-    const b = document.createElement('button');
-    b.className = 'btn-main';
-    b.textContent = crT('Échanger');
-    b.disabled = selCard === null;
-    b.onclick = onSwapConfirm;
-    handActions.appendChild(b);
-  } else if (canHumanAct()) {
-    const p = G.players[G.cur];
-    handLabel.textContent = `${crT('Main de')} ${p.name} (${p.hand.length} ${crT('cartes')})`;
-    p.hand.forEach(c => {
-      const el = cardEl(c, { clickable: G.phase === 'discard', selected: selCard === c.id });
-      if (G.phase === 'discard') el.onclick = () => { selCard = (selCard === c.id ? null : c.id); renderGame(); };
-      handCards.appendChild(el);
-    });
+  const swapping = G.phase === 'interceptSwap' && G.intercepting !== null && isMySeat(G.intercepting);
+  const declaring = G.phase === 'declare' && isMySeat(G.declarant);
+  const myTurn = canHumanAct() && (G.phase === 'draw' || G.phase === 'discard');
+  const discarding = myTurn && G.phase === 'discard';
+  const choosing = (swapping || discarding) && !NET._sending;
 
-    if (G.phase === 'discard') {
-      // Si défausser la carte sélectionnée laisse une main déjà complète, autant
-      // proposer directement "TOTAL 10 !" plutôt que de faire cliquer deux fois.
-      const willWin = selCard !== null && isFullyCombined(p.hand.filter(c => c.id !== selCard));
-      const b = document.createElement('button');
-      b.className = 'btn-main';
-      b.textContent = willWin ? crT('TOTAL 10 !') : crT('Défausser');
-      b.disabled = selCard === null;
-      b.onclick = willWin ? onDiscardAndDeclareClick : onDiscardClick;
-      handActions.appendChild(b);
-    } else {
-      handLabel.textContent += ` — ${crT('piochez une carte du plateau')}`;
+  // À qui est la main affichée ? Avec un seul humain sur l'appareil, elle reste toujours
+  // visible ; à plusieurs (hotseat), seulement celle du joueur qui doit agir.
+  const shownIdx = swapping ? G.intercepting : declaring ? G.declarant : myTurn ? G.cur : myPlayerIdx();
+  const p = shownIdx === null ? null : G.players[shownIdx];
+  const willWin = p && discarding && selCard !== null && isFullyCombined(p.hand.filter(c => c.id !== selCard));
+  const confirmChoice = swapping ? onSwapConfirm : willWin ? onDiscardAndDeclareClick : onDiscardClick;
+
+  // Consigne
+  if (NET._sending) setBanner(tr('Envoi…'));
+  else if (swapping) setBanner(tr(selCard === null ? 'Interception : choisissez la carte à échanger' : 'Touchez-la encore pour valider'), 'alert');
+  else if (declaring) setBanner(tr('Votre main est complète !'), 'mine');
+  else if (discarding) setBanner(tr(selCard === null ? 'Choisissez une carte à défausser' : 'Touchez-la encore pour valider'), 'mine');
+  else if (myTurn) setBanner(tr('À vous : piochez une carte du plateau'), 'mine');
+  else {
+    const active = G.phase === 'interceptSwap' ? G.intercepting : G.phase === 'declare' ? G.declarant : G.cur;
+    setBanner(`${G.players[active].name} ${tr('joue…')}`);
+  }
+
+  const label = document.getElementById('hand-label');
+  const progress = document.getElementById('hand-progress');
+  progress.textContent = '';
+  if (!p) { label.textContent = ''; return; }
+  label.textContent = shownIdx === myPlayerIdx() ? tr('Votre main') : `${tr('Main de')} ${p.name}`;
+
+  const combined = new Set();
+  if (_helper) {
+    Object.values(bestHandPartition(p.hand).usedSets).forEach(set => set.forEach(c => combined.add(c.id)));
+    const n = Math.min(combined.size, HAND_SIZE);
+    progress.textContent = `✓ ${n}/${HAND_SIZE}`;
+    progress.classList.toggle('full', n === HAND_SIZE);
+  }
+
+  // La carte piochée est ajoutée en fin de main (le tri n'a lieu qu'après la défausse).
+  const drawnId = discarding ? p.hand[p.hand.length - 1].id : null;
+  p.hand.forEach(c => {
+    const el = cardEl(c, { clickable: choosing, selected: selCard === c.id });
+    if (combined.has(c.id)) el.classList.add('combo');
+    if (c.id === drawnId) {
+      el.classList.add('drawn');
+      if (_prevDrawn !== drawnId) el.classList.add('pop');
     }
-  } else {
-    // Tour d'un autre joueur (IA en général). Là encore, avec un seul humain sur la
-    // partie, sa main reste visible (lecture seule) — elle n'est privée que vis-à-vis
-    // des AUTRES joueurs, pas de lui-même.
-    const myIdx = myPlayerIdx();
-    if (myIdx !== null) {
-      const p = G.players[myIdx];
-      p.hand.forEach(c => handCards.appendChild(cardEl(c, {})));
-      handLabel.textContent = `${crT('Main de')} ${p.name} (${p.hand.length} ${crT('cartes')}) — ${G.players[G.cur].name} ${crT('joue…')}`;
-    } else {
-      handLabel.textContent = G.players[G.cur].isHuman ? `${crT('Au tour de')} ${G.players[G.cur].name}…` : `${G.players[G.cur].name} ${crT('réfléchit… 🤖')}`;
-    }
+    // Un tap choisit la carte, un second tap sur la même valide.
+    if (choosing) el.onclick = () => { if (selCard === c.id) confirmChoice(); else { selCard = c.id; renderHand(); } };
+    handCards.appendChild(el);
+  });
+  _prevDrawn = drawnId;
+
+  if (NET._sending) return;
+  if (declaring) {
+    addAction(handActions, 'btn-main', tr('TOTAL 10 !'), onDeclareClick);
+    addAction(handActions, 'btn-sec', tr('Passer'), onPassClick);
+  } else if (swapping) {
+    addAction(handActions, 'btn-main', tr('Échanger'), confirmChoice, selCard === null);
+  } else if (discarding) {
+    addAction(handActions, 'btn-main', tr(willWin ? 'TOTAL 10 !' : 'Défausser'), confirmChoice, selCard === null);
   }
 }
 
@@ -2683,18 +3010,18 @@ function soleHumanIdx() {
 function canHumanAct() {
   if (NET.mode === 'host' || NET.mode === 'guest') {
     // Réseau : chaque appareil n'agit que pour SON PROPRE siège, jamais pour un autre.
-    return G && G.cur === NET.myIdx && G.players[NET.myIdx] && G.players[NET.myIdx].isHuman;
+    return G && !NET._sending && G.cur === NET.myIdx && G.players[NET.myIdx] && G.players[NET.myIdx].isHuman;
   }
   return G && G.players[G.cur] && G.players[G.cur].isHuman && !coverPending;
 }
 
 /* ── Actions humaines ── */
 function onSlotClick(i) {
-  if (NET.mode === 'guest') { gsend({ type: 'draw', slotIdx: i }); playDrawSound(); return; }
+  if (NET.mode === 'guest') { if (gsend({ type: 'draw', slotIdx: i })) playDrawSound(); return; }
   const r = drawFromBoard(G, i);
   if (!r.ok) return;
   clearInterceptTimers();
-  logMsg(`${G.players[G.cur].name} pioche à l'emplacement ${i + 1}.`);
+  logMsg(tr('{n} : pioche une carte.', { n: G.players[G.cur].name }));
   playDrawSound();
   selCard = null;
   renderGame();
@@ -2702,10 +3029,10 @@ function onSlotClick(i) {
 
 function onDiscardClick() {
   if (selCard === null) return;
-  if (NET.mode === 'guest') { gsend({ type: 'discard', cardId: selCard }); playDiscardSound(); selCard = null; renderGame(); return; }
+  if (NET.mode === 'guest') { if (gsend({ type: 'discard', cardId: selCard })) playDiscardSound(); return; }
   const r = discardToBoard(G, selCard, G.pendingSlot);
   if (!r.ok) { logMsg('⚠️ ' + r.error); return; }
-  logMsg(`${G.players[G.cur].name} défausse une carte.`);
+  logDiscard(G.vulnerableOwner);
   playDiscardSound();
   selCard = null;
   afterDiscard();
@@ -2715,10 +3042,10 @@ function onDiscardClick() {
  *  on défausse et on tente TOTAL 10 dans la foulée, sans étape intermédiaire. */
 function onDiscardAndDeclareClick() {
   if (selCard === null) return;
-  if (NET.mode === 'guest') { gsend({ type: 'discardAndDeclare', cardId: selCard }); playDiscardSound(); selCard = null; renderGame(); return; }
+  if (NET.mode === 'guest') { if (gsend({ type: 'discardAndDeclare', cardId: selCard })) playDiscardSound(); return; }
   const r = discardToBoard(G, selCard, G.pendingSlot);
   if (!r.ok) { logMsg('⚠️ ' + r.error); return; }
-  logMsg(`${G.players[G.cur].name} défausse une carte.`);
+  logDiscard(G.vulnerableOwner);
   playDiscardSound();
   selCard = null;
   const rDeclare = declareTotal10(G);
@@ -2737,7 +3064,7 @@ function onDeclareClick() {
   if (r.success) {
     handleRoundEnd(r.winnerIdx);
   } else {
-    logMsg(`❌ ${crT("La main n'est pas valide")} (${r.leftover.length} ${crT('carte(s) non combinée(s)')}).`);
+    logMsg(`❌ ${tr("La main n'est pas valide")} (${r.leftover.length} ${tr('carte(s) non combinée(s)')}).`);
     afterDeclineContinue();
   }
 }
@@ -2751,7 +3078,7 @@ function onPassClick() {
 function onBallesNeuvesClick() {
   if (NET.mode === 'guest') { gsend({ type: 'ballesNeuves' }); return; }
   const r = callBallesNeuves(G);
-  if (r.ok) { clearInterceptTimers(); logMsg(`${G.players[G.cur].name} annonce "Balles neuves" !`); }
+  if (r.ok) { clearInterceptTimers(); logMsg(tr('{n} : « Balles neuves » !', { n: G.players[G.cur].name })); }
   renderGame();
 }
 
@@ -2788,16 +3115,18 @@ function clearSavedGame() { try { localStorage.removeItem(SAVE_KEY); } catch (e)
 function updateResumeButton() {
   const btn = document.getElementById('resume-mode-btn'); if (!btn) return;
   const sg = loadSavedGame();
+  // Un seul bouton mis en avant : "Reprendre" s'il y a une partie en cours, sinon "Partie rapide".
+  document.getElementById('quick-mode-btn').classList.toggle('primary', !sg);
   if (!sg) { btn.style.display = 'none'; return; }
   const round = Math.min(sg.round, ROUNDS_PER_MATCH);
   document.getElementById('resume-mode-sub').textContent =
-    `Manche ${round} / ${ROUNDS_PER_MATCH} — ${sg.players.map(p => p.name).join(', ')}`;
+    `${tr('Manche')} ${round}/${ROUNDS_PER_MATCH} — ${sg.players.map(p => p.name).join(', ')}`;
   btn.style.display = '';
 }
 
 /** Retour au menu en cours de partie : on met tout en pause, la partie reste sauvegardée. */
 function onGameBack() {
-  if (NET.mode !== 'local') return;
+  if (NET.mode !== 'local') { leaveMatch(); return; }
   clearInterceptTimers();
   clearMainFlowTimer();
   coverPending = false;
@@ -2815,10 +3144,9 @@ function resumeLocalGame() {
   G = sg;
   selCard = null;
   document.getElementById('log').innerHTML = '';
-  logMsg('▶️ Partie reprise.');
+  logMsg('▶️ ' + tr('Partie reprise.'));
   if (G.phase === 'roundEnd') {
-    if (G.lastRoundResult) renderRoundEndResults(G.lastRoundResult);
-    show('round-end-screen');
+    showRoundEnd();
     return;
   }
   show('game-screen');
@@ -2844,7 +3172,7 @@ function scheduleMainFlow(fn, delay) {
   mainFlowTimer = setTimeout(fn, delay);
 }
 
-/* Vitesse de réaction des IA à l'interception (réglable dans Réglages).
+/* Vitesse des IA : tours de jeu et réaction à l'interception (réglable dans Réglages).
    Normale = plancher à 1,8 s pour laisser le temps de lire la carte défaussée. */
 const AI_SPEEDS = { lente: 1.6, normale: 1, rapide: 0.45 };
 const AI_SPEED_LABELS = { lente: 'Lente', normale: 'Normale', rapide: 'Rapide' };
@@ -2855,6 +3183,15 @@ function aiInterceptDelay(improvement) {
   const mult = AI_SPEEDS[_aiSpeed];
   const base = Math.max(1800, 3200 - improvement * 250 + Math.random() * 1500);
   return Math.round(base * mult);
+}
+/** Pause avant une étape du tour d'une IA. */
+function aiDelay(ms) { return Math.round(ms * AI_SPEEDS[_aiSpeed]); }
+/** Pause avant la pioche d'une IA, qui referme la fenêtre d'interception : on la prolonge
+ *  quand un humain a le droit d'intercepter (davantage en ligne, le temps que l'état arrive). */
+function aiDrawDelay() {
+  const open = G.players.some((p, i) => p.isHuman && canIntercept(G, i));
+  if (!open) return aiDelay(500);
+  return NET.mode === 'host' ? Math.max(2500, aiDelay(2500)) : Math.max(900, aiDelay(1500));
 }
 function cycleAiSpeed() {
   const order = ['lente', 'normale', 'rapide'];
@@ -2888,7 +3225,7 @@ function aiDoIntercept(playerIdx, swapOutCardId) {
   resolveInterceptSwap(G, swapOutCardId);
   playDrawSound();
   playDiscardSound();
-  logMsg(`⚡ ${G.players[playerIdx].name} intercepte la carte !`);
+  logMsg('⚡ ' + tr('{n} : intercepte la carte !', { n: G.players[playerIdx].name }));
   // L'intercepteur a peut-être complété sa main : on lui laisse l'occasion d'annoncer
   // TOTAL 10 (extension logique, non explicitement écrite dans la règle mais pas non
   // plus interdite — cf. discussion avec Mathieu), puis la course reprend sur la
@@ -2902,8 +3239,7 @@ function aiDoIntercept(playerIdx, swapOutCardId) {
 function onInterceptClick() {
   if (NET.mode === 'guest') {
     if (!canIntercept(G, NET.myIdx)) return;
-    gsend({ type: 'intercept' });
-    playDrawSound();
+    if (gsend({ type: 'intercept' })) playDrawSound();
     return;
   }
   const eligible = G.players.map((p, i) => i).filter(i => canIntercept(G, i) && G.players[i].isHuman);
@@ -2923,10 +3259,10 @@ function onInterceptClick() {
 /** Confirme l'échange obligatoire une fois qu'un humain a intercepté. */
 function onSwapConfirm() {
   if (selCard === null) return;
-  if (NET.mode === 'guest') { gsend({ type: 'swap', cardId: selCard }); playDiscardSound(); selCard = null; renderGame(); return; }
+  if (NET.mode === 'guest') { if (gsend({ type: 'swap', cardId: selCard })) playDiscardSound(); return; }
   const r = resolveInterceptSwap(G, selCard);
   if (!r.ok) { logMsg('⚠️ ' + r.error); return; }
-  logMsg(`⚡ ${G.players[r.interceptedBy].name} intercepte la carte !`);
+  logMsg('⚡ ' + tr('{n} : intercepte la carte !', { n: G.players[r.interceptedBy].name }));
   playDiscardSound();
   selCard = null;
   handleDeclareEntry();
@@ -2937,19 +3273,17 @@ function onSwapConfirm() {
  *  c'était le tour (après défausse) OU un intercepteur (après échange), humain ou IA. */
 function handleDeclareEntry() {
   const p = G.players[G.declarant];
-  if (p.isHuman) {
-    // TOTAL 10 n'est proposé que si la main est réellement combinable ;
-    // sinon on ne fait pas perdre de temps avec un choix qui n'a pas de sens.
-    if (isFullyCombined(p.hand)) {
-      if (isMySeat(G.declarant)) { playTurnSound(); vibrateTurn(); }
-      renderGame();
-    } else {
-      passDeclare(G);
-      afterDeclineContinue();
-    }
+  // TOTAL 10 n'est proposé que si la main est réellement combinable ; sinon on ne fait
+  // pas perdre de temps avec une étape qui n'a pas de sens (humain comme IA).
+  if (!isFullyCombined(p.hand)) {
+    passDeclare(G);
+    afterDeclineContinue();
+  } else if (p.isHuman) {
+    if (isMySeat(G.declarant)) { playTurnSound(); vibrateTurn(); }
+    renderGame();
   } else {
     renderGame();
-    scheduleMainFlow(runAiDeclare, 500);
+    scheduleMainFlow(runAiDeclare, aiDelay(500));
   }
 }
 
@@ -2969,15 +3303,14 @@ function runAiDeclare() {
 function afterDeclineContinue() {
   if (G.phase === 'declare') {
     renderGame();
-    if (!G.players[G.declarant].isHuman) scheduleMainFlow(runAiDeclare, 500);
+    if (!G.players[G.declarant].isHuman) scheduleMainFlow(runAiDeclare, aiDelay(500));
   } else {
     afterTurnAdvance();
   }
 }
 
 function afterTurnAdvance() {
-  renderGame();
-  maybeCoverThenContinue();
+  maybeCoverThenContinue(); // se charge du rendu
 }
 
 function maybeCoverThenContinue() {
@@ -2991,7 +3324,8 @@ function maybeCoverThenContinue() {
       // Hotseat LOCAL uniquement : cacher l'écran avant de montrer la main du joueur
       // suivant. En réseau, chaque joueur a son propre appareil — rien à cacher.
       coverPending = true;
-      document.getElementById('cover-name').textContent = `Au tour de ${p.name}`;
+      document.getElementById('cover-name').textContent = `${tr('Au tour de')} ${p.name}`;
+      renderGame();
       document.getElementById('cover').classList.add('active');
     } else {
       renderGame();
@@ -2999,7 +3333,7 @@ function maybeCoverThenContinue() {
   } else if (!isNetwork || NET.mode === 'host') {
     // Les tours IA ne sont simulés que par le host (en réseau) ou en local.
     renderGame();
-    scheduleMainFlow(runAiTurn, 500);
+    scheduleMainFlow(runAiTurn, aiDrawDelay());
   } else {
     renderGame(); // invité : simple spectateur, l'IA tourne côté host
   }
@@ -3019,22 +3353,22 @@ function runAiTurn() {
   if (G.phase === 'draw') {
     if (canCallBallesNeuves(G) && Math.random() < 0.5) {
       callBallesNeuves(G);
-      logMsg(`${G.players[G.cur].name} annonce "Balles neuves" !`);
+      logMsg(tr('{n} : « Balles neuves » !', { n: G.players[G.cur].name }));
       renderGame();
-      scheduleMainFlow(runAiTurn, 500);
+      scheduleMainFlow(runAiTurn, aiDelay(600));
       return;
     }
     const slot = aiChooseDraw(G);
     drawFromBoard(G, slot);
     clearInterceptTimers(); // la pioche referme toute fenêtre d'interception encore ouverte
-    logMsg(`${G.players[G.cur].name} pioche à l'emplacement ${slot + 1}.`);
+    logMsg(tr('{n} : pioche une carte.', { n: G.players[G.cur].name }));
     playDrawSound();
     renderGame();
-    scheduleMainFlow(runAiTurn, 500);
+    scheduleMainFlow(runAiTurn, aiDelay(600));
   } else if (G.phase === 'discard') {
     const cid = aiChooseDiscard(G);
     discardToBoard(G, cid, G.pendingSlot);
-    logMsg(`${G.players[G.cur].name} défausse une carte.`);
+    logDiscard(G.vulnerableOwner);
     playDiscardSound();
     afterDiscard();
   }
@@ -3044,10 +3378,10 @@ function runAiTurn() {
  * renderRoundEndResults / renderMatchEndResults sont des fonctions de rendu PURES
  * (elles ne mutent rien) : le host les appelle avec l'état qu'il vient de calculer,
  * et l'invité les appelle avec le paquet reçu — même affichage des deux côtés. */
-function renderRoundEndResults(res) {
+function renderRoundEndResults(res, boxId = 'round-end-results') {
   document.getElementById('round-end-title').textContent =
-    `Manche ${res.round} — ${G.players[res.winnerIdx].name} a fait TOTAL 10 !`;
-  const box = document.getElementById('round-end-results');
+    tr('Manche {r} — TOTAL 10 pour {n} !', { r: res.round, n: G.players[res.winnerIdx].name });
+  const box = document.getElementById(boxId);
   box.innerHTML = '';
   res.results.forEach(r => {
     const p = G.players[r.idx];
@@ -3056,7 +3390,8 @@ function renderRoundEndResults(res) {
 
     const header = document.createElement('div');
     header.className = 'result-header';
-    header.innerHTML = `<span>${p.name}</span><span class="${r.delta >= 0 ? 'delta-pos' : 'delta-neg'}">${r.delta >= 0 ? '+' : ''}${r.delta} ${crT('pts')}${r.leftover.length ? ` (${r.leftover.length} ${crT('carte(s) non combinée(s)')})` : ''}</span>`;
+    const note = `${tr('Total')} : ${p.score}${r.leftover.length ? ` · ${r.leftover.length} ${tr('carte(s) non combinée(s)')}` : ''}`;
+    header.innerHTML = `<span>${esc(p.name)}<br><span class="result-total">${note}</span></span><span class="${r.delta >= 0 ? 'delta-pos' : 'delta-neg'}">${r.delta >= 0 ? '+' : ''}${r.delta} ${tr('pts')}</span>`;
     row.appendChild(header);
 
     const handRow = document.createElement('div');
@@ -3089,7 +3424,7 @@ function renderMatchEndResults() {
     const row = document.createElement('div');
     const isWinner = winners.includes(p);
     row.className = 'result-row' + (isWinner ? ' winner' : '');
-    row.innerHTML = `<span>${isWinner ? '👑 ' : ''}${p.name}</span><span>${p.score} ${crT('pts')}</span>`;
+    row.innerHTML = `<div class="result-header"><span>${isWinner ? '👑 ' : ''}${esc(p.name)}</span><span>${p.score} ${crT('pts')}</span></div>`;
     box.appendChild(row);
   });
   if (!G._historySaved) {
@@ -3099,16 +3434,31 @@ function renderMatchEndResults() {
   }
 }
 
+function showRoundEnd() {
+  if (G.lastRoundResult) renderRoundEndResults(G.lastRoundResult);
+  show('round-end-screen');
+}
+
+function showMatchEnd() {
+  if (G.lastRoundResult) {
+    document.getElementById('last-round-title').textContent = tr('Dernière manche');
+    renderRoundEndResults(G.lastRoundResult, 'last-round-results');
+  }
+  const replay = document.getElementById('replay-btn');
+  replay.disabled = NET.mode === 'guest';
+  replay.textContent = tr(NET.mode === 'guest' ? "En attente de l'hôte…" : 'Rejouer');
+  show('match-end-screen');
+  renderMatchEndResults();
+}
+
 function handleRoundEnd(winnerIdx) {
   clearInterceptTimers();
   clearMainFlowTimer();
   const res = endRound(G, winnerIdx);
-  logMsg(`🏆 TOTAL 10 ! ${G.players[winnerIdx].name} remporte la manche ${res.round}.`);
+  logMsg('🏆 ' + tr('Manche {r} — TOTAL 10 pour {n} !', { r: res.round, n: G.players[winnerIdx].name }));
   playGoOutSound();
-  renderRoundEndResults(res);
   saveLocalGame();
-  show(isMatchOver(G) ? 'match-end-screen' : 'round-end-screen');
-  if (isMatchOver(G)) renderMatchEndResults();
+  if (isMatchOver(G)) showMatchEnd(); else showRoundEnd();
   if (NET.mode === 'host') broadcast(); // les invités doivent voir la fin de manche aussi
 }
 
@@ -3118,30 +3468,49 @@ function onNextRound() {
   clearMainFlowTimer();
   startRound(G);
   selCard = null;
-  logMsg(`Manche ${G.round} — ${G.players[G.starterIdx].name} commence.`);
+  logRoundStart();
   show('game-screen');
   maybeCoverThenContinue();
 }
 
-function onRestart() {
+/** Quitte la partie (ou la salle d'attente) et revient au menu. En ligne, demande
+ *  confirmation si une manche est en cours : l'hôte qui part met fin à la partie. */
+function leaveMatch() {
+  const playing = NET.mode !== 'local' && G && NET._poll && G.phase !== 'matchEnd';
+  if (playing && !confirm(tr('Quitter la partie en ligne ?'))) return false;
   clearInterceptTimers();
   clearMainFlowTimer();
-  if (NET._poll) clearInterval(NET._poll);
-  if (NET._heartbeat) clearInterval(NET._heartbeat);
-  if (NET.mode === 'host' && NET.roomCode) fbDel(ROOMS_NODE + '/' + NET.roomCode);
-  else if (NET.mode === 'guest' && NET.roomCode) fbDel(ROOMS_NODE + '/' + NET.roomCode + '/guests/' + NET.myIdx);
-  NET.mode = 'local'; NET.roomCode = null; NET._guestNames = {}; NET._processedActions = {}; NET._invitedUids = null;
+  stopPoll();
+  if (NET._heartbeat) { clearInterval(NET._heartbeat); NET._heartbeat = null; }
+  if (NET.roomCode) {
+    const room = ROOMS_NODE + '/' + NET.roomCode;
+    if (NET.mode === 'host') fbDel(room);
+    else if (NET.guestIdx) fbDel(room + '/guests/' + NET.guestIdx);
+  }
+  Object.assign(NET, { mode: 'local', roomCode: null, myIdx: 0, guestIdx: 0, _guestNames: {}, _seats: {}, _lastPkt: {}, _processedActions: {}, _invitedUids: null, _sending: null });
   document.getElementById('invite-friends-section').style.display = 'none';
   G = null;
   selCard = null;
-  if (NET.mode === 'local') clearSavedGame();
-  show('setup-screen');
+  show('mode-select-screen');
+  return true;
 }
 
 /* ── Init ── */
 setupChangeCount(0);
-updateResumeButton();
-tryRestoreSession();
+// Les noms par défaut et textes composés dépendent de la langue (moteur chargé juste après).
+document.addEventListener('cr-lang-changed', () => {
+  renderSetupPlayers();
+  updateResumeButton();
+  if (G && document.getElementById('game-screen').classList.contains('active')) renderGame();
+});
+if (!tryRestoreSession()) {
+  updateLoginBadge();
+  // L'écran de connexion ne s'impose qu'à la toute première ouverture.
+  if (localStorage.getItem('total10_started')) skipAuth();
+}
+// Ouverture depuis une notification d'invitation (index.html#invite=CODE, voir MainActivity.kt).
+const _invite = /^#invite=([A-Za-z0-9]{6})$/.exec(location.hash);
+if (_invite) window.addEventListener('load', () => _autoJoinRoom(_invite[1]));
 </script>
 <!-- Moteur i18n (mêmes conventions que 5 Rois/U9). -->
 <script src="cinqrois-i18n.js"></script>
