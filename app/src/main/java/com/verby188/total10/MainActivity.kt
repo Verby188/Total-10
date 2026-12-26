@@ -2,11 +2,13 @@ package com.verby188.total10
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
@@ -16,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -81,6 +84,30 @@ class AndroidBridge(private val activity: MainActivity) {
             activity.startActivity(Intent.createChooser(send, null))
         }
     }
+
+    /** Ouvre une page web dans le navigateur (politique de confidentialité). */
+    @android.webkit.JavascriptInterface
+    fun openUrl(url: String) {
+        if (!url.startsWith("https://")) return
+        activity.runOnUiThread { activity.tryStart(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    /** Vrai si l'utilisateur doit pouvoir revoir son choix publicitaire (Europe, Royaume-Uni…). */
+    @android.webkit.JavascriptInterface
+    fun privacyOptionsRequired(): Boolean = activity.privacyOptionsRequired()
+
+    @android.webkit.JavascriptInterface
+    fun openPrivacyOptions() {
+        activity.runOnUiThread { activity.showPrivacyOptions() }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun notificationsEnabled(): Boolean = NotificationManagerCompat.from(activity).areNotificationsEnabled()
+
+    @android.webkit.JavascriptInterface
+    fun openNotificationSettings() {
+        activity.runOnUiThread { activity.openNotificationSettings() }
+    }
 }
 
 class MainActivity : AppCompatActivity() {
@@ -123,6 +150,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MyFirebaseMessagingService.createChannel(this) // utilisé aussi quand l'appli est fermée
 
         window.setFlags(
             WindowManager.LayoutParams.FLAG_FULLSCREEN,
@@ -357,7 +385,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** À câbler plus tard sur un bouton "Confidentialité" pour permettre à l'utilisateur de revoir son choix. */
+    fun privacyOptionsRequired(): Boolean =
+        ::consentInformation.isInitialized && consentInformation.privacyOptionsRequirementStatus ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+
+    /** Lance une activité externe, sans planter si aucune application ne sait l'ouvrir. */
+    fun tryStart(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w("INTENT", "Aucune application pour ${intent.action}")
+        }
+    }
+
+    fun openNotificationSettings() {
+        tryStart(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            }
+        )
+    }
+
+    /** Réglages → Confidentialité : permet à l'utilisateur de revoir son choix publicitaire. */
     fun showPrivacyOptions() {
         UserMessagingPlatform.showPrivacyOptionsForm(this) { formError ->
             if (formError != null) {
@@ -600,6 +652,10 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        // Retour des réglages du téléphone : l'état des notifications a pu changer.
+        if (pageReady) webView.evaluateJavascript(
+            "if(typeof renderPrivacySettings==='function')renderPrivacySettings();", null
+        )
         adView.resume()
         // Si une mise à jour flexible a été téléchargée pendant que l'app était en arrière-plan
         appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->

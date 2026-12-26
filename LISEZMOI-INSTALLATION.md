@@ -33,7 +33,7 @@ donc impossible de rater cette étape, mais je préfère te prévenir avant.
 - Les icônes (legacy + adaptative)
 - Les fichiers web (`index.html` — c'est `total10.html` renommé — et ses
   scripts : `config.js`, `cinqrois-i18n.js`, `total10-i18n-extra.js`,
-  `total10-rules-i18n.js`)
+  `total10-rules-i18n.js`, `total10-features.js`)
 - `build.gradle` (racine et `app/`), `settings.gradle`, `gradle.properties`,
   `.gitignore`, `proguard-rules.pro`
 

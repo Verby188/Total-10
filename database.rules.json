@@ -1,0 +1,49 @@
+{
+  "rules": {
+    "rooms": { ".read": true, "$code": { ".write": true } },
+    "cinqrois_rooms": { ".read": true, "$code": { ".write": true } },
+    "total10_rooms": { ".read": true, "$code": { ".write": true } },
+
+    "total10_leaderboard": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "total10_games": {
+      ".read": true,
+      "$month": {
+        "$game": {
+          ".write": "auth != null && (data.exists() ? data.child('uid').val() === auth.uid && !newData.exists() : newData.child('uid').val() === auth.uid)"
+        }
+      }
+    },
+
+    "leaderboard": { ".read": true, "$uid": { ".write": true } },
+    "u9_leaderboard": { ".read": true, "$uid": { ".write": true } },
+    "cinqrois_games": { ".read": true, "$month": { "$game": { ".write": "!data.exists() || (auth != null && data.child('uid').val() === auth.uid)" } } },
+
+    "users": {
+      "$uid": {
+        ".read": true,
+        ".write": "(auth != null && auth.uid === $uid) || (newData.exists() && (!data.child('email').exists() || newData.child('email').val() === data.child('email').val()))"
+      }
+    },
+    "pseudos": {
+      "$pseudo": {
+        ".read": true,
+        ".write": "!data.exists() || !newData.exists() || newData.val() === data.val()"
+      }
+    },
+    "referral_codes": {
+      "$code": {
+        ".read": true,
+        ".write": "!data.exists() || newData.val() === data.val() || (auth != null && data.val() === auth.uid)"
+      }
+    },
+    "test_auth": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
