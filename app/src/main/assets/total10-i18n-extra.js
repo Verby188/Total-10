@@ -103,6 +103,13 @@
     "Votre main": { en: "Your hand", de: "Deine Hand", es: "Tu mano", it: "La tua mano", pt: "A tua mão" },
 
     // ── Réglages ──
+    "▶️ Reprendre la partie": { en: "▶️ Resume game", de: "▶️ Spiel fortsetzen", es: "▶️ Reanudar partida", it: "▶️ Riprendi la partita", pt: "▶️ Retomar partida" },
+    "← Menu": { en: "← Menu", de: "← Menü", es: "← Menú", it: "← Menu", pt: "← Menu" },
+    "▶️ Partie reprise.": { en: "▶️ Game resumed.", de: "▶️ Spiel fortgesetzt.", es: "▶️ Partida reanudada.", it: "▶️ Partita ripresa.", pt: "▶️ Partida retomada." },
+    "Vitesse des IA": { en: "AI speed", de: "KI-Geschwindigkeit", es: "Velocidad de la IA", it: "Velocità IA", pt: "Velocidade da IA" },
+    "Lente": { en: "Slow", de: "Langsam", es: "Lenta", it: "Lenta", pt: "Lenta" },
+    "Normale": { en: "Normal", de: "Normal", es: "Normal", it: "Normale", pt: "Normal" },
+    "Rapide": { en: "Fast", de: "Schnell", es: "Rápida", it: "Veloce", pt: "Rápida" },
     "Sons": { en: "Sounds", de: "Töne", es: "Sonidos", it: "Suoni", pt: "Sons" },
     "Commencer la partie": { en: "Start the game", de: "Spiel starten", es: "Empezar la partida", it: "Inizia la partita", pt: "Começar a partida" },
     "Comment jouer, interception, fin de partie": { en: "How to play, interception, end of game", de: "Spielablauf, Abfangen, Spielende", es: "Cómo jugar, intercepción, final de la partida", it: "Come giocare, intercetto, fine partita", pt: "Como jogar, interceção, fim de jogo" },
