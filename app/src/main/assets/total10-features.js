@@ -470,7 +470,7 @@ function renderPrivacySettings() {
 }
 
 /* ══ SUPPRESSION DE COMPTE ══
-   Le compte est partagé avec 5 Rois (voir account-deletion.html) : on peut n'effacer que
+   Le compte est partagé avec 5 Rois et U9 (voir account-deletion.html) : on peut n'effacer que
    les données de Total 10, ou supprimer le compte entier. */
 function openDeleteAccount() {
   if (!CUR_USER) return;
@@ -489,16 +489,23 @@ async function fbDelStrict(path) {
 async function deleteGameData(uid) {
   await fbDelStrict('total10_leaderboard/' + uid);
   await fbDelStrict('users/' + uid + '/settings/total10CardColors');
-  // Journal des parties, rangé par mois depuis la sortie du jeu.
+  await deleteGameLog('total10_games', uid);
+}
+/** Efface les parties d'un joueur dans un journal rangé par mois. */
+async function deleteGameLog(node, uid) {
   const now = new Date();
   for (let y = 2026, m = 1; y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth() + 1); m === 12 ? (y++, m = 1) : m++) {
-    const path = 'total10_games/' + y + '-' + String(m).padStart(2, '0');
+    const path = node + '/' + y + '-' + String(m).padStart(2, '0');
     const games = await fbGetStrict(path) || {};
     for (const [key, g] of Object.entries(games)) if (g && g.uid === uid) await fbDelStrict(path + '/' + key);
   }
 }
-/** Efface le reste du compte : profil, pseudo, amis, parrainage. */
+/** Efface le reste du compte : 5 Rois, U9, profil, pseudo, amis, parrainage. */
 async function deleteSharedData(uid) {
+  await fbDelStrict('leaderboard/' + uid); // classement de 5 Rois
+  await deleteGameLog('cinqrois_games', uid);
+  await fbDelStrict('u9_leaderboard/' + uid);
+  await fbDelStrict('test_auth/' + uid);
   const profile = await fbGetStrict('users/' + uid) || {};
   for (const friend of Object.keys(profile.friends || {})) await fbDelStrict('users/' + friend + '/friends/' + uid);
   const pseudo = String(profile.pseudo || '').toLowerCase();
