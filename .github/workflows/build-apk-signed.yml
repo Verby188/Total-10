@@ -33,20 +33,28 @@ jobs:
         run: gradle bundleRelease --no-daemon
 
       - name: Sign AAB
-        uses: r0adkll/sign-android-release@v1
-        id: sign_app
-        with:
-          releaseDirectory: app/build/outputs/bundle/release
-          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
-          alias: ${{ secrets.KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.STORE_PASSWORD }}
-          keyPassword: ${{ secrets.KEY_PASSWORD }}
         env:
-          BUILD_TOOLS_VERSION: "33.0.1"
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          # Les mots de passe passent par l'environnement, jamais sur la ligne de commande.
+          ARGS=(-keystore "$KEYSTORE" -storepass:env STORE_PASSWORD)
+          if [ -n "$KEY_PASSWORD" ]; then ARGS+=(-keypass:env KEY_PASSWORD); fi
+          jarsigner "${ARGS[@]}" "$AAB" "$KEY_ALIAS"
+          # jarsigner -verify réussit même sur un fichier non signé : on contrôle son message.
+          jarsigner -verify "$AAB" | grep -q "jar verified"
+          keytool -printcert -jarfile "$AAB" | grep "SHA256:"
 
       - name: Upload Signed AAB
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: total-10-release
-          path: ${{ steps.sign_app.outputs.signedReleaseFile }}
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
           retention-days: 30
