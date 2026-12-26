@@ -1162,12 +1162,16 @@ const FB_API_KEY = (window.APP_CONFIG && window.APP_CONFIG.FIREBASE_KEY) || wind
 
 let CUR_USER = null; // {uid, email, idToken, refreshToken, tokenExpiry}
 
+let _signupToken = null; // jeton du compte en cours de connexion, avant que CUR_USER existe
 async function _fbAuthSuffix() {
-  if (CUR_USER) {
+  const user = CUR_USER;
+  if (user) {
     await ensureFreshToken();
-    if (CUR_USER && CUR_USER.idToken) return '?auth=' + encodeURIComponent(CUR_USER.idToken);
+    // Session révoquée ou compte supprimé : écrire sans jeton recréerait un morceau du profil.
+    if (CUR_USER !== user) throw new Error('session terminée');
   }
-  return '';
+  const token = user ? user.idToken : _signupToken;
+  return token ? '?auth=' + encodeURIComponent(token) : '';
 }
 
 let _refreshing = null; // un seul renouvellement à la fois, partagé par les appels simultanés
@@ -1301,6 +1305,7 @@ async function doAuth() {
       document.getElementById('auth-btn').textContent = isReg ? 'Créer le compte' : 'Se connecter';
       return;
     }
+    _signupToken = d.idToken;
     if (isReg) {
       // Le compte Auth existe désormais : on écrit TOUJOURS le profil, même en cas de
       // collision de dernière seconde, pour ne jamais laisser de compte orphelin.
@@ -1316,6 +1321,8 @@ async function doAuth() {
   } catch (e) {
     errEl.textContent = 'Erreur réseau. Réessaie.';
     document.getElementById('auth-btn').textContent = isReg ? 'Créer le compte' : 'Se connecter';
+  } finally {
+    _signupToken = null;
   }
 }
 
@@ -1960,8 +1967,7 @@ async function searchFriend() {
   if (q.length < 2) { res.innerHTML = ''; return; }
   const uid = await fbGet('pseudos/' + q);
   if (!uid || uid === CUR_USER.uid) { res.innerHTML = '<div style="color:var(--muted);font-size:.8rem;padding:.3rem">Aucun résultat</div>'; return; }
-  const profile = await fbGet('users/' + uid) || {};
-  const pseudo = profile.pseudo || q;
+  const pseudo = await fbGet('users/' + uid + '/pseudo') || q; // le reste du profil (email) ne nous regarde pas
   const alreadyFriend = _friendsData[uid];
   res.innerHTML = `<div class="friend-row">
     <div class="friend-av" style="background:${friendColor(pseudo)}">${esc(pseudo[0].toUpperCase())}</div>
