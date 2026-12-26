@@ -922,25 +922,22 @@ function aiBestScoreAfterDiscard(hand11) {
   return best;
 }
 
+/** L'IA ne raisonne que sur ce qu'un joueur voit : la valeur d'une carte face cachée
+ *  n'est jamais consultée. Elle prend la meilleure carte visible si elle améliore sa main,
+ *  sinon elle tente sa chance avec une carte cachée au hasard. */
 function aiChooseDraw(G) {
   const hand = G.players[G.cur].hand;
-  const scored = [];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const hidden = [];
+  const visible = [];
   G.board.forEach((slot, i) => {
     if (!slot.card) return;
-    // Anticipe la meilleure défausse possible une fois la carte piochée
-    // (sinon, quand aucune carte du plateau n'aide dans l'immédiat, tous
-    // les emplacements ont le même score et le premier gagnait toujours).
-    const s = aiBestScoreAfterDiscard([...hand, slot.card]);
-    scored.push({ i, s, revealed: slot.revealed });
+    if (slot.revealed) visible.push({ i, s: aiBestScoreAfterDiscard([...hand, slot.card]) });
+    else hidden.push(i);
   });
-  const min = Math.min(...scored.map(x => x.s));
-  let ties = scored.filter(x => x.s === min);
-  // À égalité, préfère une carte visible si elle améliore la main. Si rien n'aide, retourne
-  // plutôt une carte cachée : reprendre sans fin les visibles pouvait bloquer la manche.
-  const helps = min < aiHandScore(hand);
-  const preferred = ties.filter(x => x.revealed === helps);
-  if (preferred.length) ties = preferred;
-  return ties[Math.floor(Math.random() * ties.length)].i;
+  const best = Math.min(...visible.map(x => x.s)); // Infinity si aucune carte visible
+  if (hidden.length && best >= aiHandScore(hand)) return pick(hidden);
+  return pick(visible.filter(x => x.s === best)).i;
 }
 function aiChooseDiscard(G) {
   const hand = G.players[G.cur].hand;
