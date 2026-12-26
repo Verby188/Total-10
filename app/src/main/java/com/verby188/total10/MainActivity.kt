@@ -14,6 +14,7 @@ import android.view.WindowManager
 import android.webkit.*
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -32,6 +33,7 @@ import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import java.util.concurrent.atomic.AtomicBoolean
+import org.json.JSONObject
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.InstallStateUpdatedListener
@@ -70,6 +72,15 @@ class AndroidBridge(private val activity: MainActivity) {
             activity.showRewardedAd()
         }
     }
+
+    /** Ouvre la feuille de partage Android (code de la salle en ligne). */
+    @android.webkit.JavascriptInterface
+    fun shareText(text: String) {
+        activity.runOnUiThread {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            activity.startActivity(Intent.createChooser(send, null))
+        }
+    }
 }
 
 class MainActivity : AppCompatActivity() {
@@ -90,6 +101,9 @@ class MainActivity : AppCompatActivity() {
     private val rewardedAdUnitId = "ca-app-pub-3940256099942544/5224354917"
     private var pendingCode: String? = null
     private var pendingNotifData: String? = null
+    // Vrai une fois index.html chargé : avant, un appel JS serait perdu (webView.url est
+    // déjà renseigné pendant le chargement, il ne suffit pas à le savoir).
+    private var pageReady = false
 
     // ── In-App Updates ──
     val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
@@ -244,6 +258,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
+                pageReady = true
                 // Injecter le FCM token
                 getFcmTokenAndInject()
                 // Injecter le code deep link si en attente
@@ -268,6 +283,16 @@ class MainActivity : AppCompatActivity() {
             "file:///android_asset/index.html"
         }
         webView.loadUrl(startUrl)
+
+        // Bouton/geste Retour : la page décide (fermer une fenêtre, revenir au menu…).
+        // onBackPressed() n'est plus appelé par Android 16 quand targetSdk vaut 36.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript(
+                    "typeof onAndroidBack==='function' && onAndroidBack()"
+                ) { handled -> if (handled != "true") moveTaskToBack(true) }
+            }
+        })
 
         handleIntent(intent)
         checkForUpdate()
@@ -393,15 +418,15 @@ class MainActivity : AppCompatActivity() {
             if (notifType == "gameInvite" && code.isNotEmpty()) {
                 // App en avant-plan (warm start) → injecter directement
                 // App fermée (cold start) → pendingCode déjà consommé dans loadUrl
-                if (::webView.isInitialized && webView.url != null) {
+                if (pageReady) {
                     injectCode(code)
                 }
                 return
             }
 
             // Autres types de notifications (friendRequest, etc.)
-            val data = """{"type":"$notifType","code":"$code","from":"$from"}"""
-            if (::webView.isInitialized && webView.url != null) {
+            val data = JSONObject(mapOf("type" to notifType, "code" to code, "from" to from)).toString()
+            if (pageReady) {
                 injectNotification(data)
             } else {
                 pendingNotifData = data
@@ -412,7 +437,7 @@ class MainActivity : AppCompatActivity() {
         // Deep link total10://join/CODE
         val uri = intent.data ?: return
         val code = extractCode(uri) ?: return
-        if (::webView.isInitialized && webView.url != null) {
+        if (pageReady) {
             injectCode(code)
         } else {
             pendingCode = code
@@ -432,6 +457,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun injectCode(code: String) {
+        if (!code.matches(Regex("[A-Za-z0-9]{6}"))) return // vient d'un intent externe : jamais injecté tel quel
         webView.post {
             webView.evaluateJavascript(
                 "if(typeof onDeepLinkCode==='function')onDeepLinkCode('$code');",
@@ -443,7 +469,7 @@ class MainActivity : AppCompatActivity() {
     private fun injectNotification(data: String) {
         webView.post {
             webView.evaluateJavascript(
-                "if(typeof onFcmMessage==='function')onFcmMessage('${data.replace("'", "\\'")}');",
+                "if(typeof onFcmMessage==='function')onFcmMessage(${JSONObject.quote(data)});",
                 null
             )
         }
@@ -569,11 +595,6 @@ class MainActivity : AppCompatActivity() {
     fun onMessageReceived(data: Map<String, String>) {
         val json = data.entries.joinToString(",") { "\"${it.key}\":\"${it.value}\"" }
         injectNotification("{$json}")
-    }
-
-    override fun onBackPressed() {
-        if (webView.canGoBack()) webView.goBack()
-        else super.onBackPressed()
     }
 
     override fun onResume() {

@@ -520,7 +520,7 @@ window.__CR_LANGS__ = {
   // on re-traduit à chaque mutation, groupé par frame.
   var _scheduled = false;
   function scheduleWalk(){
-    if (_scheduled) return;
+    if (_lang === "fr" || _scheduled) return; // source = français : rien à retraduire
     _scheduled = true;
     requestAnimationFrame(function(){
       _scheduled = false;
