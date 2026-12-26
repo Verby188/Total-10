@@ -292,6 +292,38 @@
   @keyframes splash-bg{0%,70%{opacity:1}100%{opacity:0}}
   @keyframes splash-txt{from{transform:scale(.3) rotate(-10deg)}35%,100%{transform:rotate(-4deg)}}
 
+  /* ═════ Tutoriel, succès, réactions ═════ */
+  .seg{display:flex;background:var(--panel2);border-radius:.6rem;padding:.15rem}
+  .seg button{background:none;color:var(--muted);padding:.4rem .6rem;font-size:.8rem}
+  .seg button.on{background:linear-gradient(#ffd966,#f0b429);color:#20240a}
+  .setup-row{gap:.6rem}
+  #coach{position:fixed;z-index:88;display:none;background:#fff;color:#14182b;border-radius:.9rem;padding:.8rem .9rem;font-size:.95rem;font-weight:600;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  #coach button{display:block;margin:.6rem 0 0 auto;padding:.5rem 1rem}
+  .tuto-target{animation:tuto-pulse 1s ease-in-out infinite!important;position:relative;z-index:3}
+  @keyframes tuto-pulse{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 0 5px rgba(244,197,66,.5)}50%{box-shadow:0 0 0 4px var(--gold),0 0 0 14px rgba(244,197,66,.15)}}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.6rem 0 1rem}
+  .stats-grid .stat-box .l{font-size:.68rem}
+  .ach{display:flex;gap:.8rem;align-items:center;background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:.8rem;padding:.6rem .8rem;margin-bottom:.45rem}
+  .ach:not(.done){opacity:.65}
+  .ach.done{border-color:rgba(244,197,66,.55)}
+  .ach>div{flex:1}
+  .ach-icon{font-size:1.6rem;width:2rem;text-align:center}
+  .ach b{display:block;font-size:.9rem}
+  .ach span:not(.ach-icon){font-size:.78rem;color:var(--muted)}
+  .ach small{font-size:.7rem;color:var(--muted)}
+  .ach-bar{height:.35rem;border-radius:1rem;background:var(--panel2);margin-top:.35rem;overflow:hidden}
+  .ach-bar i{display:block;height:100%;background:var(--gold)}
+  #react-panel{position:fixed;top:3.6rem;right:.7rem;z-index:87;display:none;grid-template-columns:repeat(4,1fr);gap:.3rem;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:.9rem;padding:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #react-panel.open{display:grid;animation:modal-in .18s ease-out}
+  #react-panel button{background:none;font-size:1.6rem;padding:.35rem .5rem}
+  .reaction{position:fixed;z-index:91;pointer-events:none;text-align:center;animation:react-up 2.2s ease-out both}
+  .reaction span{display:block;font-size:2.8rem;line-height:1.1}
+  .reaction small{background:#fff;color:#14182b;border-radius:1rem;padding:.1rem .5rem;font-size:.7rem;font-weight:700}
+  @keyframes react-up{0%{transform:translate(-50%,10px) scale(.3);opacity:0}15%{transform:translate(-50%,0) scale(1.15);opacity:1}25%,75%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-14px) scale(.9);opacity:0}}
+  .del-opt{display:flex;gap:.6rem;align-items:flex-start;background:var(--panel2);border-radius:.6rem;padding:.6rem .7rem;margin-bottom:.5rem;font-size:.85rem}
+  .del-opt small{display:block;color:var(--muted);margin-top:.15rem}
+  .text-danger{color:#ff8a93}
+
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}#splash.on{display:none}}
 </style>
 </head>
@@ -342,6 +374,7 @@
     <span id="lobby-pseudo-lbl"></span>
   </div>
   <button id="login-badge" class="profile-badge" onclick="show('login-screen')">👤 Se connecter</button>
+  <button class="mode-card primary" id="online-resume-btn" style="display:none" onclick="resumeOnline()"><b>🔌 Reprendre la partie en ligne</b><span id="online-resume-sub"></span></button>
   <button class="mode-card primary" id="resume-mode-btn" style="display:none" onclick="resumeLocalGame()"><b>▶️ Reprendre la partie</b><span id="resume-mode-sub"></span></button>
   <button class="mode-card primary" id="quick-mode-btn" onclick="quickStart()"><b>🚀 Partie rapide</b><span>Vous contre 2 IA, sans réglage</span></button>
   <button class="mode-card" onclick="goLocalSetup()"><b>🎮 Jouer en local</b><span>Solo ou hotseat, avec IA — sur cet appareil</span></button>
@@ -351,7 +384,9 @@
     <button class="mode-card" onclick="goJoinRoom()"><b>🔑 Rejoindre une partie</b><span>Entre le code donné par l'hôte</span></button>
   </div>
   <div class="menu-grid menu-small">
+    <button class="mode-card" onclick="startTutorial()"><b>🎓 Tutoriel</b></button>
     <button class="mode-card" onclick="show('rules-screen')"><b>📖 Règles du jeu</b></button>
+    <button class="mode-card" onclick="show('stats-screen')"><b>🏅 Mes succès</b></button>
     <button class="mode-card" onclick="show('leaderboard-screen')"><b>🏆 Classement global</b></button>
     <button class="mode-card" id="friends-mode-btn" style="display:none" onclick="show('friends-screen')"><b>👥 Mes amis</b><span id="friends-mode-sub"></span></button>
     <button class="mode-card" onclick="show('settings-screen')"><b>⚙️ Réglages</b></button>
@@ -442,6 +477,7 @@
       <button onclick="changeHostAI(1)" aria-label="+1">+</button>
     </div>
   </div>
+  <div class="setup-row"><span>Niveau des IA</span><div class="seg" data-ai-level></div></div>
   <div class="err-msg" id="create-err"></div>
   <button class="btn-main" style="width:100%;padding:.9rem" onclick="onCreateRoom()">Créer la salle</button>
   <button class="link-btn" onclick="show('mode-select-screen')">← Retour</button>
@@ -493,6 +529,7 @@
   </div>
 
   <div id="setup-players"></div>
+  <div class="setup-row"><span>Niveau des IA</span><div class="seg" data-ai-level></div></div>
 
   <button class="btn-main" style="width:100%;margin-top:.8rem;padding:.9rem" onclick="onStartMatch()">Commencer la partie</button>
   <button class="link-btn" onclick="show('mode-select-screen')">← Retour</button>
@@ -503,13 +540,14 @@
   <div class="game-top">
     <button class="icon-btn" id="game-back-btn" onclick="onGameBack()" aria-label="Menu">←</button>
     <div class="scoreboard" id="scoreboard"></div>
+    <button class="icon-btn" id="react-btn" style="display:none" onclick="toggleReactions(!document.getElementById('react-panel').classList.contains('open'))" aria-label="Réactions">😀</button>
     <div class="round-label" id="round-label"></div>
   </div>
   <div class="turn-banner" id="turn-banner" aria-live="polite"></div>
 
   <div class="board" id="board"></div>
 
-  <div class="hand-zone">
+  <div class="hand-zone" id="hand-zone">
     <div class="hand-head"><span id="hand-label"></span><span id="hand-progress"></span></div>
     <div class="hand-cards" id="hand-cards"></div>
     <div class="action-bar">
@@ -608,6 +646,7 @@
 
     <button class="btn-sec" style="width:100%;margin-top:.6rem" onclick="closeProfileModal();show('settings-screen')">⚙️ Réglages</button>
     <button class="btn-danger" style="width:100%;margin-top:.5rem" onclick="doLogout()">Se déconnecter</button>
+    <button class="link-btn text-danger" onclick="openDeleteAccount()">Supprimer mon compte</button>
   </div>
 </div>
 
@@ -651,6 +690,7 @@
     <span>Repérer les sommes de 10 dans ma main</span>
     <button class="btn-sec" id="helper-btn" onclick="toggleHelper()">Non</button>
   </div>
+  <div class="settings-row"><span>Niveau des IA</span><div class="seg" data-ai-level></div></div>
   <div class="settings-row">
     <span>Vitesse des IA</span>
     <button class="btn-sec" id="aispeed-btn" onclick="cycleAiSpeed()">Normale</button>
@@ -661,6 +701,11 @@
   </div>
   <span class="field-label">Langue</span>
   <div class="lang-grid" id="lang-grid"></div>
+  <h3 class="rules-h3">Confidentialité</h3>
+  <div class="settings-row" id="notif-row"><span>Notifications</span><button class="btn-sec" id="notif-btn" onclick="android('openNotificationSettings')"></button></div>
+  <div class="settings-row" id="ads-choice-row"><span>Choix publicitaires</span><button class="btn-sec" onclick="android('openPrivacyOptions')">Modifier</button></div>
+  <div class="settings-row"><span>Politique de confidentialité</span><button class="btn-sec" onclick="openPrivacyPolicy()">Lire</button></div>
+  <button class="link-btn text-danger" id="delete-account-btn" onclick="openDeleteAccount()">Supprimer mon compte</button>
 </div>
 
 <!-- ══ CONFIGURATEUR DE COULEURS ══ -->
@@ -692,10 +737,50 @@
 <div id="welcome-modal" class="modal-overlay">
   <div class="modal-card">
     <div style="font-weight:700;margin-bottom:.5rem">👋 Bienvenue sur Total 10 !</div>
-    <p style="font-size:.85rem;color:var(--muted);margin-bottom:.9rem">Nouveau ici ? Un petit tour des règles avant de commencer ?</p>
-    <button class="btn-main" style="width:100%;margin-bottom:.5rem" onclick="closeWelcomeModal(true)">📖 Voir les règles</button>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:.9rem">Apprenez à jouer en une minute, avec une manche guidée.</p>
+    <button class="btn-main" style="width:100%;margin-bottom:.7rem" onclick="startTutorial()">🎓 Lancer le tutoriel</button>
+    <button class="btn-sec" style="width:100%" onclick="closeWelcomeModal(true)">📖 Voir les règles</button>
     <button class="link-btn" onclick="closeWelcomeModal(false)">Plus tard</button>
   </div>
+</div>
+
+<!-- ══ FIN DU TUTORIEL ══ -->
+<div id="tuto-end-modal" class="modal-overlay">
+  <div class="modal-card">
+    <div style="font-weight:700;margin-bottom:.5rem">🎓 Bravo, vous savez jouer !</div>
+    <ul class="rules-list" style="margin-bottom:1rem">
+      <li>Une partie se joue en 5 manches.</li>
+      <li>TOTAL 10 rapporte 10 points. Les autres perdent 1 point par carte non combinée.</li>
+      <li>Quand les 12 cartes du plateau sont retournées, « Balles neuves » les remplace.</li>
+    </ul>
+    <button class="btn-main" style="width:100%" onclick="document.getElementById('tuto-end-modal').classList.remove('active');quickStart()">🚀 Partie rapide</button>
+    <button class="link-btn" onclick="document.getElementById('tuto-end-modal').classList.remove('active')">← Menu</button>
+  </div>
+</div>
+<div id="coach" role="status"><span id="coach-text"></span><button class="btn-main" id="coach-next" onclick="tutoNextPage()">Suivant</button></div>
+<div id="react-panel"></div>
+
+<!-- ══ SUPPRESSION DE COMPTE ══ -->
+<div id="delete-modal" class="modal-overlay">
+  <div class="modal-card">
+    <button class="modal-close" onclick="document.getElementById('delete-modal').classList.remove('active')">✕</button>
+    <div style="font-weight:700;margin-bottom:.6rem">Supprimer mon compte</div>
+    <label class="del-opt"><input type="radio" name="del-scope" value="game" checked><span><b>Seulement mes données Total 10</b><small>Classement, parties et statistiques. Votre compte reste utilisable, aussi dans 5 Rois.</small></span></label>
+    <label class="del-opt"><input type="radio" name="del-scope" value="account"><span><b>Tout mon compte</b><small>Pseudo, amis et connexion sont supprimés, dans Total 10 et dans 5 Rois.</small></span></label>
+    <p class="text-danger" style="font-size:.85rem;margin:.4rem 0 .7rem">Cette action est définitive.</p>
+    <input class="field" type="password" id="del-pwd" placeholder="Mot de passe" autocomplete="current-password">
+    <div class="err-msg" id="del-err"></div>
+    <button class="btn-danger" id="del-btn" style="width:100%" onclick="confirmDeleteAccount()">Supprimer définitivement</button>
+  </div>
+</div>
+
+<!-- ══ STATISTIQUES ET SUCCÈS ══ -->
+<div class="screen" id="stats-screen">
+  <button class="link-btn back-link" onclick="show('mode-select-screen')">← Retour</button>
+  <h2>🏅 Mes succès</h2>
+  <div class="stats-grid" id="stats-boxes"></div>
+  <h3 style="font-size:1rem"><span>Succès</span> <span id="ach-count" style="color:var(--gold)"></span></h3>
+  <div id="ach-list"></div>
 </div>
 
 <canvas id="confetti-canvas"></canvas>
@@ -703,6 +788,7 @@
 <!-- config.js définit window.APP_CONFIG.FIREBASE_KEY — même fichier (non versionné)
      que celui utilisé par 5 Rois/U9. À placer dans le même dossier que ce fichier. -->
 <script src="config.js"></script>
+<script src="total10-features.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    MOTEUR TOTAL 10 (copié de total10-engine.js — mêmes fonctions,
@@ -786,6 +872,8 @@ function isFullyCombined(hand) { return bestHandPartition(hand).leftover.length 
 function initMatch(playerConfigs) {
   return {
     players: playerConfigs.map(p => ({ ...p, hand: [], score: 0 })),
+    mid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), // identifie la partie (statistiques)
+    aiLevel: _aiLevel,
     round: 1, starterIdx: 0, cur: 0,
     board: [], drawPile: [],
     phase: 'idle', pendingSlot: null, lastRoundResult: null,
@@ -1000,6 +1088,7 @@ function aiBestScoreAfterDiscard(hand11) {
  *  n'est jamais consultée. Elle prend la meilleure carte visible si elle améliore sa main,
  *  sinon elle tente sa chance avec une carte cachée au hasard. */
 function aiChooseDraw(G) {
+  if (G.aiLevel === 'difficile') return hardChooseDraw(G);
   const hand = G.players[G.cur].hand;
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const hidden = [];
@@ -1009,12 +1098,16 @@ function aiChooseDraw(G) {
     if (slot.revealed) visible.push({ i, s: aiBestScoreAfterDiscard([...hand, slot.card]) });
     else hidden.push(i);
   });
+  if (G.aiLevel === 'facile' && hidden.length && Math.random() < 0.4) return pick(hidden); // n'a pas remarqué
   const best = Math.min(...visible.map(x => x.s)); // Infinity si aucune carte visible
   if (hidden.length && best >= aiHandScore(hand)) return pick(hidden);
   return pick(visible.filter(x => x.s === best)).i;
 }
 function aiChooseDiscard(G) {
   const hand = G.players[G.cur].hand;
+  if (G.aiLevel === 'difficile') return makeValuer(G, hand).bestDrop(hand).card.id;
+  const slip = G.aiLevel === 'facile' ? easyChooseDiscard(hand) : null;
+  if (slip !== null) return slip;
   let bestId = hand[0].id, bestScore = Infinity;
   for (const c of hand) {
     const s = aiHandScore(hand.filter(x => x.id !== c.id));
@@ -1036,7 +1129,9 @@ function aiChooseSwapOutCard(hand, incoming) {
 }
 
 /** Décide si l'IA tente d'intercepter `incoming`, et avec quelle carte elle échangerait. */
-function aiEvaluateIntercept(hand, incoming) {
+function aiEvaluateIntercept(hand, incoming, G) {
+  if (G && G.aiLevel === 'difficile') return hardEvaluateIntercept(G, hand, incoming);
+  if (G && G.aiLevel === 'facile' && Math.random() < 0.7) return { shouldIntercept: false };
   const currentScore = aiHandScore(hand);
   const swapOutId = aiChooseSwapOutCard(hand, incoming);
   const testHand = hand.filter(x => x.id !== swapOutId).concat([incoming]);
@@ -1111,9 +1206,14 @@ function saveSession() {
  *  "pas de réseau" ne doivent pas être confondus. */
 async function fbGetStrict(path) {
   const a = await _fbAuthSuffix();
-  const r = await fetch(DB_URL + '/' + path + '.json' + a);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+  // Délai maximal : quand le réseau tombe, une requête peut sinon rester en suspens des minutes.
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 8000);
+  try {
+    const r = await fetch(DB_URL + '/' + path + '.json' + a, { signal: abort.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
 }
 async function fbGet(path) {
   try { return await fbGetStrict(path); } catch (e) { return null; }
@@ -1313,6 +1413,12 @@ const NET = {
   guestIdx: 0,    // invité : numéro d'inscription dans la salle (≠ siège si quelqu'un est parti)
   _seats: {},     // hôte : numéro d'inscription -> siège
   _lastPkt: {},   // hôte : dernier paquet envoyé à chaque invité (évite les envois identiques)
+  _token: null,   // invité : prouve que l'inscription est la sienne lors d'une reprise
+  _seen: {},      // hôte : dernier signe de vie de chaque invité
+  _host: null,    // invité : dernier signe de vie de l'hôte
+  _notice: null,  // 'lost' | 'host' | null — voir setNetNotice()
+  _reactions: {}, // hôte : dernière réaction de chaque siège
+  _rx: null,      // invité : réactions déjà affichées
   _sending: null, // invité : action envoyée, en attente du nouvel état
   _processedActions: {},
 };
@@ -1367,9 +1473,17 @@ function startPoll(fn, delay) {
   stopPoll();
   const h = { stopped: false };
   NET._poll = h;
+  let fails = 0;
   (async () => {
     while (!h.stopped) {
-      try { await fn(h); } catch (e) { console.warn('Poll error', e); }
+      try {
+        await fn(h);
+        if (!h.stopped && fails >= 3) setNetNotice(null);
+        fails = 0;
+      } catch (e) {
+        console.warn('Poll error', e);
+        if (++fails >= 3 && !h.stopped) setNetNotice('lost');
+      }
       await new Promise(r => setTimeout(r, delay()));
     }
   })();
@@ -1470,7 +1584,7 @@ function _startHostPolling() {
   if (NET._heartbeat) clearInterval(NET._heartbeat);
   NET._heartbeat = setInterval(() => {
     if (NET.roomCode && NET.mode === 'host') fbSet(ROOMS_NODE + '/' + NET.roomCode + '/lastSeen', Date.now());
-  }, 30000);
+  }, 10000);
   startPoll(async h => {
     const room = ROOMS_NODE + '/' + NET.roomCode;
     const [guests, actions] = await Promise.all([
@@ -1490,23 +1604,25 @@ function _startHostPolling() {
       }
       return;
     }
+    checkGuestPresence(guests);
     for (const [key, msg] of Object.entries(actions || {})) {
       if (NET._processedActions[key]) continue;
       NET._processedActions[key] = true;
       fbDel(room + '/actions/' + key);
       applyNetworkAction(msg, msg.playerIdx);
     }
-    for (const idx of Object.keys(NET._seats)) {
-      if (!guests || !guests[idx]) { const seat = NET._seats[idx]; delete NET._seats[idx]; replaceByAI(seat); }
-    }
+    broadcast(); // renvoie un état dont l'envoi aurait échoué (sans effet sinon)
   }, () => G ? 500 : 1000);
 }
 
 /** Un invité a quitté : une IA reprend son siège, sinon la partie resterait bloquée. */
-function replaceByAI(seat) {
+function replaceByAI(seat, away) {
   const p = G.players[seat];
+  const wasPlaying = p.isHuman;
   p.isHuman = false;
-  logMsg(tr('{n} a quitté — une IA prend le relais.', { n: p.name }));
+  p.away = away; // absent : il pourra reprendre sa place (voir guestIsBack)
+  logMsg(tr(away ? '{n} est déconnecté — une IA joue en attendant.' : '{n} a quitté — une IA prend le relais.', { n: p.name }));
+  if (!wasPlaying) { renderGame(); return; } // l'IA jouait déjà à sa place
   if (G.phase === 'roundEnd' || G.phase === 'matchEnd') return;
   if (G.phase === 'interceptSwap' && G.intercepting === seat) {
     resolveInterceptSwap(G, aiChooseSwapOutCard(p.hand, G.board[G.vulnerableSlot].card));
@@ -1531,6 +1647,8 @@ function hostStartMatch() {
   for (let i = 0; i < maxAI; i++) configs.push({ id: 'ai' + i, name: tr('IA') + ' ' + (i + 1), isHuman: false });
 
   fbSet(ROOMS_NODE + '/' + NET.roomCode + '/started', true);
+  NET._seen = {};
+  NET._reactions = {};
   startMatch(configs);
 }
 
@@ -1569,9 +1687,11 @@ async function _joinRoom(code, name) {
   let gIdx = 1; while (guests[gIdx]) gIdx++;
   if (gIdx >= 8) return 'La partie est complète.';
   if (NET.roomCode !== code) return null; // annulé entre-temps
-  if (!await fbSet(path + '/guests/' + gIdx, { name, connected: true, joined: Date.now() })) return 'Erreur réseau. Réessaie.';
+  const token = NET._token = Math.random().toString(36).slice(2);
+  if (!await fbSet(path + '/guests/' + gIdx, { name, connected: true, joined: Date.now(), lastSeen: Date.now(), token })) return 'Erreur réseau. Réessaie.';
   if (NET.mode !== 'guest' || NET.roomCode !== code) { fbDel(path + '/guests/' + gIdx); return null; }
   NET.guestIdx = NET.myIdx = gIdx;
+  saveNetSession();
   document.getElementById('w-msg').textContent = tr('Connecté ! En attente du démarrage...');
   _startGuestPolling(gIdx);
   return null;
@@ -1580,6 +1700,11 @@ async function _joinRoom(code, name) {
 function _startGuestPolling(gIdx) {
   let lastState = null;
   let nullCount = 0;
+  let nextHostCheck = 0;
+  NET._host = NET._notice = NET._rx = NET._endShown = null;
+  const alive = () => { if (NET.mode === 'guest' && NET._poll && NET.roomCode) fbSet(ROOMS_NODE + '/' + NET.roomCode + '/guests/' + gIdx + '/lastSeen', Date.now()); };
+  if (NET._heartbeat) clearInterval(NET._heartbeat);
+  NET._heartbeat = setInterval(alive, 10000);
   const MAX_NULL_BEFORE_DISCONNECT = 5; // silence prolongé = salle supprimée par l'hôte
   startPoll(async h => {
     const room = ROOMS_NODE + '/' + NET.roomCode;
@@ -1590,15 +1715,25 @@ function _startGuestPolling(gIdx) {
       if (G === null && await fbGetStrict(room + '/created')) { nullCount = 0; return; }
       if (h.stopped || ++nullCount < MAX_NULL_BEFORE_DISCONNECT) return;
       stopPoll();
+      clearInterval(NET._heartbeat);
+      clearNetSession();
+      fbDel(room + '/guests/' + gIdx); // un dernier signe de vie a pu recréer ce fragment de salle
       show('waiting-screen');
       setWaitingRoom(tr("L'hôte s'est déconnecté. La partie est terminée."), null);
       return;
     }
     nullCount = 0;
-    const s = JSON.stringify(state);
-    if (s === lastState) return;
-    lastState = s;
-    if (state.t === 'state') handleGuestState(state);
+    if (Date.now() > nextHostCheck) {
+      nextHostCheck = Date.now() + 10000;
+      const seen = await fbGetStrict(room + '/lastSeen');
+      if (h.stopped) return;
+      if (seen) watchHost(seen);
+    }
+    if (state.t !== 'state') return;
+    // Les réactions sont comparées à part : elles ne doivent pas passer pour un coup joué.
+    const s = JSON.stringify({ ...state, reactions: null });
+    if (s !== lastState) { lastState = s; saveNetSession(); handleGuestState(state); }
+    receiveReactions(state.reactions);
   }, () => G ? 500 : 1000);
 }
 
@@ -1610,6 +1745,8 @@ function handleGuestState(state) {
   const me = G.players[NET.myIdx];
   if (!me.hand.some(c => c.id === selCard)) selCard = null;
   if (G.phase === 'roundEnd' || G.phase === 'matchEnd') {
+    if (NET._endShown === G.mid + G.round) return; // déjà à l'écran (p. ex. un joueur s'est absenté)
+    NET._endShown = G.mid + G.round;
     playGoOutSound();
     if (state.matchOver) showMatchEnd(); else showRoundEnd();
     return;
@@ -1650,6 +1787,9 @@ function broadcast() {
 function buildPkt(pi) {
   return {
     t: 'state',
+    mid: G.mid,
+    aiLevel: G.aiLevel,
+    reactions: NET._reactions,
     round: G.round,
     phase: G.phase,
     cur: G.cur,
@@ -1669,7 +1809,7 @@ function buildPkt(pi) {
     })),
     myIdx: pi,
     myHand: G.players[pi].hand.map(c => ({ ...c })),
-    players: G.players.map(p => ({ name: p.name, isHuman: p.isHuman, score: p.score, handCount: p.hand.length })),
+    players: G.players.map(p => ({ name: p.name, isHuman: p.isHuman, away: !!p.away, score: p.score, handCount: p.hand.length })),
     lastRoundResult: (G.phase === 'roundEnd' || G.phase === 'matchEnd') ? G.lastRoundResult : null,
     matchOver: isMatchOver(G),
   };
@@ -1683,6 +1823,8 @@ function applyPacketToG(pkt) {
   const orNull = v => v === undefined ? null : v;
   const res = pkt.lastRoundResult;
   G = {
+    mid: pkt.mid,
+    aiLevel: pkt.aiLevel,
     round: pkt.round,
     phase: pkt.phase,
     cur: pkt.cur,
@@ -1695,7 +1837,7 @@ function applyPacketToG(pkt) {
     intercepting: orNull(pkt.intercepting),
     board: pkt.board.map(s => s.empty ? { card: null, revealed: false } : { card: s.card || { suit: 'bleu', val: 0 }, revealed: s.revealed }),
     players: pkt.players.map((p, i) => ({
-      name: p.name, isHuman: p.isHuman, score: p.score,
+      name: p.name, isHuman: p.isHuman || i === pkt.myIdx, away: p.away, score: p.score,
       hand: i === pkt.myIdx ? (pkt.myHand || []) : Array.from({ length: p.handCount }, () => ({ suit: 'bleu', val: 0 })),
     })),
     lastRoundResult: res ? { ...res, results: res.results.map(r => ({ ...r, usedSets: r.usedSets || {}, leftover: r.leftover || [] })) } : null,
@@ -1782,6 +1924,10 @@ function applyNetworkAction(msg, senderIdx) {
     case 'nextRound': {
       if (G.phase !== 'roundEnd') return;
       onNextRound();
+      break;
+    }
+    case 'react': {
+      relayReaction(senderIdx, msg.e);
       break;
     }
     case 'resync': {
@@ -2139,12 +2285,7 @@ function showProfile() {
   closePseudoEdit();
   updateAvatarDisplay();
   const hist = getGameHistory();
-  const stats = computeStats(hist);
-  document.getElementById('pm-stats').innerHTML = `
-    <div class="stat-box"><div class="v">${stats.played}</div><div class="l">parties</div></div>
-    <div class="stat-box"><div class="v">${stats.wins}</div><div class="l">victoires</div></div>
-    <div class="stat-box"><div class="v">${stats.avgScore}</div><div class="l">moy. pts</div></div>
-    <div class="stat-box"><div class="v">${stats.best === -Infinity ? '—' : stats.best}</div><div class="l">record</div></div>`;
+  document.getElementById('pm-stats').innerHTML = statBoxes(loadStats());
   const histEl = document.getElementById('pm-history');
   if (hist.length) {
     histEl.innerHTML = '<div style="margin-bottom:.3rem;font-size:.7rem;color:var(--muted)">Dernières parties</div>' +
@@ -2293,20 +2434,6 @@ async function updateLeaderboard(players) {
 function getGameHistory() {
   if (!CUR_USER) return [];
   try { return JSON.parse(localStorage.getItem('total10_history_' + CUR_USER.uid) || '[]'); } catch (e) { return []; }
-}
-
-function computeStats(hist) {
-  if (!hist.length) return { played: 0, wins: 0, avgScore: '—', best: -Infinity };
-  let wins = 0, totalScore = 0, best = -Infinity;
-  hist.forEach(h => {
-    const me = h.players.find(p => p.name === CUR_USER.pseudo);
-    if (!me) return;
-    totalScore += me.score;
-    if (me.score > best) best = me.score;
-    const topScore = Math.max(...h.players.map(p => p.score));
-    if (me.score === topScore) wins++;
-  });
-  return { played: hist.length, wins, avgScore: Math.round(totalScore / hist.length), best };
 }
 
 let _lbSort = 'wins'; // 'wins' | 'pct' | 'avg'
@@ -2759,6 +2886,7 @@ function onAndroidBack() {
   if (modal) { modal.classList.remove('active'); return true; }
   const log = document.getElementById('log');
   if (log.classList.contains('open')) { log.classList.remove('open'); return true; }
+  if (document.getElementById('react-panel').classList.contains('open')) { toggleReactions(false); return true; }
   const id = document.querySelector('.screen.active').id;
   if (id === 'mode-select-screen' || id === 'login-screen') return false;
   if (id === 'game-screen' || id === 'round-end-screen') onGameBack();
@@ -2769,6 +2897,7 @@ function onAndroidBack() {
 
 
 function show(id) {
+  if (TUTO && id !== 'game-screen') endTutorial();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0, 0);
@@ -2784,6 +2913,11 @@ function show(id) {
     setToggle(document.getElementById('helper-btn'), _helper);
     const sp = document.getElementById('aispeed-btn'); if (sp) sp.textContent = AI_SPEED_LABELS[_aiSpeed];
   }
+  toggleReactions(false);
+  document.getElementById('react-btn').style.display = NET.mode === 'local' ? 'none' : '';
+  if (id !== 'game-screen') document.getElementById('coach').style.display = 'none';
+  if (id === 'settings-screen') renderPrivacySettings();
+  if (id === 'stats-screen') renderStatsScreen();
   if (id === 'mode-select-screen') updateResumeButton();
   if (id === 'leaderboard-screen') openLeaderboard();
   if (id === 'rules-screen') localStorage.setItem('total10_rules_seen', '1');
@@ -2898,7 +3032,7 @@ function logRoundStart() {
 /** Rejouer immédiatement avec les mêmes joueurs. */
 function replayMatch() {
   if (!G || NET.mode === 'guest') return; // en ligne, c'est l'hôte qui relance
-  startMatch(G.players.map(p => ({ id: p.id, name: p.name, isHuman: p.isHuman })));
+  startMatch(G.players.map(p => ({ id: p.id, name: p.name, isHuman: p.isHuman || !!p.away })));
 }
 
 /* ── Rendu principal ── */
@@ -3045,6 +3179,7 @@ function humanCanIntercept() {
 function renderGame() {
   if (!G) return;
   saveLocalGame();
+  if (NET.mode === 'host') saveNetSession();
   if (NET.mode === 'host') broadcast(); // n'envoie que ce qui a changé
 
   document.getElementById('round-label').textContent = `${tr('Manche')} ${Math.min(G.round, ROUNDS_PER_MATCH)}/${ROUNDS_PER_MATCH}`;
@@ -3055,7 +3190,7 @@ function renderGame() {
   G.players.forEach((p, i) => {
     const chip = document.createElement('div');
     chip.className = 'score-chip' + (i === G.cur ? ' cur' : '');
-    chip.textContent = `${p.isHuman ? '' : '🤖 '}${p.name} : ${p.score}`;
+    chip.textContent = `${p.away ? '💤 ' : p.isHuman ? '' : '🤖 '}${p.name} : ${p.score}`;
     if (i === G.cur) {
       if (_prevCur !== i) fxStart('turn', 'fx-turn', 300);
       fxApply(chip, 'turn');
@@ -3112,6 +3247,7 @@ function renderGame() {
 
   renderHand();
   if (!isDeal) animateBoardChanges(prev, look);
+  tutoSync();
 }
 
 function addAction(box, cls, label, onclick, disabled) {
@@ -3155,7 +3291,8 @@ function renderHand() {
   const confirmChoice = swapping ? onSwapConfirm : willWin ? onDiscardAndDeclareClick : onDiscardClick;
 
   // Consigne
-  if (NET._sending) setBanner(tr('Envoi…'));
+  if (NET._notice) setBanner(tr(NET._notice === 'lost' ? 'Connexion perdue, nouvelle tentative…' : "L'hôte est déconnecté, on l'attend…"), 'alert');
+  else if (NET._sending) setBanner(tr('Envoi…'));
   else if (swapping) setBanner(tr(selCard === null ? 'Interception : choisissez la carte à échanger' : 'Touchez-la encore pour valider'), 'alert');
   else if (declaring) setBanner(tr('Votre main est complète !'), 'mine');
   else if (discarding) setBanner(tr(selCard === null ? 'Choisissez une carte à défausser' : 'Touchez-la encore pour valider'), 'mine');
@@ -3172,7 +3309,7 @@ function renderHand() {
   label.textContent = shownIdx === myPlayerIdx() ? tr('Votre main') : `${tr('Main de')} ${p.name}`;
 
   const combined = new Set();
-  if (_helper) {
+  if (_helper || TUTO) {
     Object.values(bestHandPartition(p.hand).usedSets).forEach(set => set.forEach(c => combined.add(c.id)));
     const n = Math.min(combined.size, HAND_SIZE);
     progress.textContent = `✓ ${n}/${HAND_SIZE}`;
@@ -3189,7 +3326,7 @@ function renderHand() {
     }
     fxApply(el, 'h' + c.id);
     // Un tap choisit la carte, un second tap sur la même valide.
-    if (choosing) el.onclick = () => { if (selCard === c.id) confirmFrom(); else { selCard = c.id; renderHand(); } };
+    if (choosing) el.onclick = () => { if (selCard === c.id) confirmFrom(); else { selCard = c.id; renderHand(); tutoSync(); } };
     handCards.appendChild(el);
   });
 
@@ -3300,7 +3437,7 @@ function afterDiscard() {
 const SAVE_KEY = 'total10_saved_game';
 
 function saveLocalGame() {
-  if (NET.mode !== 'local' || !G) return;
+  if (NET.mode !== 'local' || !G || TUTO) return;
   try {
     if (G.phase === 'matchEnd') { localStorage.removeItem(SAVE_KEY); return; }
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, G }));
@@ -3318,8 +3455,12 @@ function clearSavedGame() { try { localStorage.removeItem(SAVE_KEY); } catch (e)
 function updateResumeButton() {
   const btn = document.getElementById('resume-mode-btn'); if (!btn) return;
   const sg = loadSavedGame();
+  const online = loadNetSession();
+  document.getElementById('online-resume-btn').style.display = online ? '' : 'none';
+  document.getElementById('online-resume-sub').textContent = online ? `${tr('Salle')} ${online.code}` : '';
+  btn.classList.toggle('primary', !online);
   // Un seul bouton mis en avant : "Reprendre" s'il y a une partie en cours, sinon "Partie rapide".
-  document.getElementById('quick-mode-btn').classList.toggle('primary', !sg);
+  document.getElementById('quick-mode-btn').classList.toggle('primary', !sg && !online);
   if (!sg) { btn.style.display = 'none'; return; }
   const round = Math.min(sg.round, ROUNDS_PER_MATCH);
   document.getElementById('resume-mode-sub').textContent =
@@ -3329,6 +3470,7 @@ function updateResumeButton() {
 
 /** Retour au menu en cours de partie : on met tout en pause, la partie reste sauvegardée. */
 function onGameBack() {
+  if (TUTO) { endTutorial(); show('mode-select-screen'); return; }
   if (NET.mode !== 'local') { leaveMatch(); return; }
   clearInterceptTimers();
   clearMainFlowTimer();
@@ -3345,6 +3487,11 @@ function resumeLocalGame() {
   clearMainFlowTimer();
   NET.mode = 'local';
   G = sg;
+  continueGame();
+}
+
+/** Remet en route la partie G telle qu'elle était (reprise locale, ou hôte reconnecté). */
+function continueGame() {
   selCard = null;
   document.getElementById('log').innerHTML = '';
   logMsg('▶️ ' + tr('Partie reprise.'));
@@ -3354,7 +3501,7 @@ function resumeLocalGame() {
   }
   show('game-screen');
   renderGame();
-  if (G.phase === 'interceptSwap') return; // le joueur choisit sa carte d'échange
+  if (G.phase === 'interceptSwap') { if (NET.mode === 'host') broadcast(); return; } // le joueur choisit sa carte d'échange
   if (G.phase === 'declare') handleDeclareEntry();
   else maybeCoverThenContinue();
   scheduleInterceptTimers();
@@ -3409,11 +3556,11 @@ function cycleAiSpeed() {
  *  vulnerableSlot n'est pas remis à null (ce qui arrive au prochain drawFromBoard). */
 function scheduleInterceptTimers() {
   clearInterceptTimers();
-  if (G.vulnerableSlot === null) return;
+  if (G.vulnerableSlot === null || TUTO) return;
   const incoming = G.board[G.vulnerableSlot].card;
   G.players.forEach((p, i) => {
     if (p.isHuman || !canIntercept(G, i)) return;
-    const ev = aiEvaluateIntercept(p.hand, incoming);
+    const ev = aiEvaluateIntercept(p.hand, incoming, G);
     if (!ev.shouldIntercept) return;
     const delay = aiInterceptDelay(ev.improvement);
     interceptTimers.push(setTimeout(() => aiDoIntercept(i, ev.swapOutId), delay));
@@ -3462,9 +3609,10 @@ function onInterceptClick() {
 /** Confirme l'échange obligatoire une fois qu'un humain a intercepté. */
 function onSwapConfirm() {
   if (selCard === null) return;
-  if (NET.mode === 'guest') { if (gsend({ type: 'swap', cardId: selCard })) playDiscardSound(); return; }
+  if (NET.mode === 'guest') { if (gsend({ type: 'swap', cardId: selCard })) { playDiscardSound(); recordIntercept(); } return; }
   const r = resolveInterceptSwap(G, selCard);
   if (!r.ok) { logMsg('⚠️ ' + r.error); return; }
+  if (r.interceptedBy === myPlayerIdx()) recordIntercept();
   logMsg('⚡ ' + tr('{n} : intercepte la carte !', { n: G.players[r.interceptedBy].name }));
   playDiscardSound();
   selCard = null;
@@ -3536,6 +3684,7 @@ function maybeCoverThenContinue() {
   } else if (!isNetwork || NET.mode === 'host') {
     // Les tours IA ne sont simulés que par le host (en réseau) ou en local.
     renderGame();
+    if (TUTO) { tutoAi(); return; }
     scheduleMainFlow(runAiTurn, aiDrawDelay());
   } else {
     renderGame(); // invité : simple spectateur, l'IA tourne côté host
@@ -3634,19 +3783,24 @@ function renderMatchEndResults() {
   });
   if (!G._historySaved) {
     G._historySaved = true;
-    saveGameHistory(G.players);
+    // Une seule fois par partie, même si un invité se reconnecte sur l'écran de fin.
+    if (localStorage.getItem('total10_lastmatch') !== G.mid) {
+      localStorage.setItem('total10_lastmatch', G.mid);
+      saveGameHistory(G.players);
+    }
     launchConfetti();
   }
 }
 
 function showRoundEnd(splash = true) {
-  if (splash) playSplash();
+  if (splash) { playSplash(); recordRound(); }
   if (G.lastRoundResult) renderRoundEndResults(G.lastRoundResult);
   show('round-end-screen');
 }
 
 function showMatchEnd() {
   playSplash();
+  recordRound();
   if (G.lastRoundResult) {
     document.getElementById('last-round-title').textContent = tr('Dernière manche');
     renderRoundEndResults(G.lastRoundResult, 'last-round-results');
@@ -3659,6 +3813,7 @@ function showMatchEnd() {
 }
 
 function handleRoundEnd(winnerIdx) {
+  if (TUTO) { finishTutorial(); return; }
   clearInterceptTimers();
   clearMainFlowTimer();
   const res = endRound(G, winnerIdx);
@@ -3666,7 +3821,7 @@ function handleRoundEnd(winnerIdx) {
   playGoOutSound();
   saveLocalGame();
   if (isMatchOver(G)) showMatchEnd(); else showRoundEnd();
-  if (NET.mode === 'host') broadcast(); // les invités doivent voir la fin de manche aussi
+  if (NET.mode === 'host') { saveNetSession(); broadcast(); } // les invités doivent voir la fin de manche aussi
 }
 
 function onNextRound() {
@@ -3689,12 +3844,13 @@ function leaveMatch() {
   clearMainFlowTimer();
   stopPoll();
   if (NET._heartbeat) { clearInterval(NET._heartbeat); NET._heartbeat = null; }
+  if (NET.mode !== 'local') clearNetSession();
   if (NET.roomCode) {
     const room = ROOMS_NODE + '/' + NET.roomCode;
     if (NET.mode === 'host') fbDel(room);
     else if (NET.guestIdx) fbDel(room + '/guests/' + NET.guestIdx);
   }
-  Object.assign(NET, { mode: 'local', roomCode: null, myIdx: 0, guestIdx: 0, _guestNames: {}, _seats: {}, _lastPkt: {}, _processedActions: {}, _invitedUids: null, _sending: null });
+  Object.assign(NET, { mode: 'local', roomCode: null, myIdx: 0, guestIdx: 0, _guestNames: {}, _seats: {}, _lastPkt: {}, _processedActions: {}, _invitedUids: null, _sending: null, _seen: {}, _host: null, _notice: null, _reactions: {}, _rx: null, _endShown: null });
   document.getElementById('invite-friends-section').style.display = 'none';
   G = null;
   selCard = null;
@@ -3703,10 +3859,14 @@ function leaveMatch() {
 }
 
 /* ── Init ── */
+document.getElementById('game-screen').addEventListener('click', tutoFilterClick, true);
+window.addEventListener('resize', () => { if (TUTO) tutoSync(); });
+renderAiLevel();
 setupChangeCount(0);
 // Les noms par défaut et textes composés dépendent de la langue (moteur chargé juste après).
 document.addEventListener('cr-lang-changed', () => {
   renderSetupPlayers();
+  renderAiLevel();
   updateResumeButton();
   if (G && document.getElementById('game-screen').classList.contains('active')) renderGame();
 });
