@@ -1987,7 +1987,7 @@ async function sendFriendRequest(toUid, toPseudo) {
     return;
   }
   await fbSet('users/' + toUid + '/friendRequests/' + CUR_USER.uid, { from: CUR_USER.pseudo, uid: CUR_USER.uid, ts: Date.now() });
-  const token = await fbGet('users/' + toUid + '/fcmToken');
+  const token = await friendToken(toUid, true);
   if (token) sendFCMNotification(token, "Demande d'ami", CUR_USER.pseudo + ' veut être votre ami !', { type: 'friendRequest', senderName: CUR_USER.pseudo, uid: CUR_USER.uid });
   document.getElementById('friend-search-result').innerHTML = '<div style="color:var(--ok);font-size:.8rem;padding:.3rem">Demande envoyée ! Appuyez à nouveau pour annuler.</div>';
 }
@@ -2048,7 +2048,7 @@ async function acceptFriend(uid, pseudo) {
 }
 
 async function declineFriend(uid) {
-  const token = await fbGet('users/' + uid + '/fcmToken');
+  const token = await friendToken(uid, true);
   if (token) sendFCMNotification(token, 'Demande refusée', CUR_USER.pseudo + " a refusé votre demande d'ami.", { type: 'friendDeclined', uid: CUR_USER.uid });
   await fbDel('users/' + CUR_USER.uid + '/friendRequests/' + uid);
   renderFriendRequests();
@@ -2130,7 +2130,7 @@ async function sendFriendInvite(uid, pseudo) {
   if (!NET.roomCode) return;
   if (!NET._invitedUids) NET._invitedUids = new Set();
   if (NET._invitedUids.has(uid)) return;
-  const token = await fbGet('users/' + uid + '/fcmToken');
+  const token = await friendToken(uid);
   if (!token) { alert(pseudo + " n'a pas activé les notifications."); return; }
   await sendFCMNotification(token, 'Invitation de ' + CUR_USER.pseudo, pseudo + ', rejoins ma partie de Total 10 !', { type: 'gameInvite', code: NET.roomCode, senderName: CUR_USER.pseudo });
   NET._invitedUids.add(uid);
@@ -2145,10 +2145,25 @@ async function sendFCMNotification(token, title, body, data) {
   } catch (e) { console.error('FCM Worker error', e); }
 }
 
+// Le compte est commun à 5 Rois, U9 et Total 10 : chaque appli range son jeton de notification
+// à part (users/{uid}/fcmTokens/{appli}), sinon une invitation ouvrirait la dernière appli
+// utilisée. L'ancien emplacement commun (users/{uid}/fcmToken) sert aux versions précédentes.
+/** Jeton de cette appli chez un ami. À défaut : l'ancien jeton commun, sauf si l'on sait
+ *  qu'il appartient à une autre appli (`anyApp` l'accepte : demandes d'ami, communes aux trois). */
+async function friendToken(uid, anyApp) {
+  const [tokens, shared] = await Promise.all([fbGet('users/' + uid + '/fcmTokens'), fbGet('users/' + uid + '/fcmToken')]);
+  const known = tokens || {};
+  if (known.total10) return known.total10;
+  if (anyApp) return shared || Object.values(known)[0] || null;
+  return Object.values(known).includes(shared) ? null : shared;
+}
 async function updateFcmToken(token) {
   if (!CUR_USER) return;
   CUR_USER.fcmToken = token;
-  await fbSet('users/' + CUR_USER.uid + '/fcmToken', token);
+  const me = 'users/' + CUR_USER.uid;
+  await fbSet(me + '/fcmTokens/total10', token);
+  // Total 10 libère l'emplacement commun : les versions actuelles de 5 Rois y envoient leurs invitations.
+  if (await fbGet(me + '/fcmToken') === token) await fbDel(me + '/fcmToken');
 }
 
 /* ── Hooks appelés depuis MainActivity.kt (voir AndroidBridge) ── */
