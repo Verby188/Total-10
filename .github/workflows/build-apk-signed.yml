@@ -54,11 +54,12 @@ jobs:
         run: gradle bundleRelease --no-daemon -PrealAds="$REAL_ADS"
 
       # Jamais de vraies annonces dans une version de test, ni l'inverse.
+      # (L'identifiant rempli de zéros est un exemple contenu dans une bibliothèque.)
       - name: Check ad IDs in the AAB
         run: |
           mkdir "$RUNNER_TEMP/aab"
           unzip -q app/build/outputs/bundle/release/app-release.aab -d "$RUNNER_TEMP/aab"
-          IDS=$(grep -rahoE 'ca-app-pub-[0-9]{16}[~/][0-9]{10}' "$RUNNER_TEMP/aab/base/manifest" "$RUNNER_TEMP/aab/base/dex" | sort -u)
+          IDS=$(grep -rahoE 'ca-app-pub-[0-9]{16}[~/][0-9]{10}' "$RUNNER_TEMP/aab/base/manifest" "$RUNNER_TEMP/aab/base/dex" | sort -u | grep -vxF 'ca-app-pub-0000000000000000~0000000000')
           echo "$IDS"
           if [ "$REAL_ADS" = true ]; then PUB=6145497382360748; else PUB=3940256099942544; fi
           [ "$(echo "$IDS" | wc -l)" -eq 4 ]
