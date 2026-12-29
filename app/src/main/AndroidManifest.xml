@@ -16,13 +16,10 @@
         android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
         android:usesCleartextTraffic="false">
 
-        <!-- TODO : remplacer par le vrai ID d'application AdMob une fois créé dans la
-             console (Total 10 → Paramètres de l'appli → ID de l'application). Celui-ci
-             est l'ID de test générique fourni par Google, comme les unités publicitaires
-             de test déjà utilisées dans MainActivity.kt. -->
+        <!-- ID d'application AdMob : test ou réel, choisi dans app/build.gradle (realAds) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${admobAppId}" />
 
         <!-- Apparence des notifications affichées par Firebase quand l'appli est fermée -->
         <meta-data

@@ -117,15 +117,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var consentInformation: ConsentInformation
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private var interstitialAd: InterstitialAd? = null
-    // TODO : créer l'unité "Interstitiel fin de partie" dans la console AdMob (nouvelle appli Total 10)
-    // puis remplacer l'ID de TEST ci-dessous par l'ID LIVE.
-    // ID de TEST Google (à garder tant que l'unité live n'existe pas) :
-    private val interstitialAdUnitId = "ca-app-pub-3940256099942544/1033173712"
+    // Unités publicitaires de test ou réelles, choisies dans app/build.gradle (realAds)
+    private val interstitialAdUnitId = BuildConfig.AD_INTERSTITIAL
     private var rewardedAd: RewardedAd? = null
-    // TODO : créer l'unité "Annuler un coup" (ou équivalent Total 10, ex. "revoir sa défausse")
-    // dans la console AdMob, puis basculer sur l'ID LIVE.
-    // ID de TEST Google (à garder tant que l'unité live n'existe pas) :
-    private val rewardedAdUnitId = "ca-app-pub-3940256099942544/5224354917"
+    private val rewardedAdUnitId = BuildConfig.AD_REWARDED
     private var pendingCode: String? = null
     private var pendingNotifData: String? = null
     // Vrai une fois index.html chargé : avant, un appel JS serait perdu (webView.url est
@@ -200,8 +195,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         adView = AdView(this).apply {
-            // TODO : remplacer par l'unité "Bannière" créée pour Total 10 dans AdMob.
-            adUnitId = "ca-app-pub-3940256099942544/9214589741"
+            adUnitId = BuildConfig.AD_BANNER
             // Bannière adaptive — s'ajuste à la largeur de l'écran
             val metrics = DisplayMetrics()
             @Suppress("DEPRECATION")
