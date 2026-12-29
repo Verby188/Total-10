@@ -3,6 +3,22 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'com.google.gms.google-services'
 }
+
+// Annonces : celles de TEST par défaut (test fermé : cliquer dessus est sans risque).
+// Vraies annonces, pour la sortie publique : gradle bundleRelease -PrealAds=true
+def realAds = (findProperty('realAds') ?: 'false').toString().toBoolean()
+def ads = realAds ? [
+    app         : 'ca-app-pub-6145497382360748~9850813436',
+    banner      : 'ca-app-pub-6145497382360748/7080133680',
+    interstitial: 'ca-app-pub-6145497382360748/7899437514',
+    rewarded    : 'ca-app-pub-6145497382360748/4202688903'
+] : [
+    app         : 'ca-app-pub-3940256099942544~3347511713',
+    banner      : 'ca-app-pub-3940256099942544/9214589741',
+    interstitial: 'ca-app-pub-3940256099942544/1033173712',
+    rewarded    : 'ca-app-pub-3940256099942544/5224354917'
+]
+
 android {
     namespace 'com.verby188.total10'
     compileSdk 36
@@ -12,6 +28,13 @@ android {
         targetSdk 36
         versionCode 5
         versionName "1.2.0"
+        manifestPlaceholders = [admobAppId: ads.app]
+        buildConfigField 'String', 'AD_BANNER', "\"${ads.banner}\""
+        buildConfigField 'String', 'AD_INTERSTITIAL', "\"${ads.interstitial}\""
+        buildConfigField 'String', 'AD_REWARDED', "\"${ads.rewarded}\""
+    }
+    buildFeatures {
+        buildConfig true
     }
     buildTypes {
         debug { minifyEnabled false }

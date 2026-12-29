@@ -4,6 +4,14 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      real_ads:
+        description: "Vraies annonces AdMob (sortie publique uniquement)"
+        type: boolean
+        default: false
+
+env:
+  REAL_ADS: ${{ inputs.real_ads == true }}
 
 jobs:
   build:
@@ -43,7 +51,18 @@ jobs:
           exit 1
 
       - name: Build Release AAB
-        run: gradle bundleRelease --no-daemon
+        run: gradle bundleRelease --no-daemon -PrealAds="$REAL_ADS"
+
+      # Jamais de vraies annonces dans une version de test, ni l'inverse.
+      - name: Check ad IDs in the AAB
+        run: |
+          mkdir "$RUNNER_TEMP/aab"
+          unzip -q app/build/outputs/bundle/release/app-release.aab -d "$RUNNER_TEMP/aab"
+          IDS=$(grep -rahoE 'ca-app-pub-[0-9]{16}[~/][0-9]{10}' "$RUNNER_TEMP/aab/base/manifest" "$RUNNER_TEMP/aab/base/dex" | sort -u)
+          echo "$IDS"
+          if [ "$REAL_ADS" = true ]; then PUB=6145497382360748; else PUB=3940256099942544; fi
+          [ "$(echo "$IDS" | wc -l)" -eq 4 ]
+          [ "$(echo "$IDS" | grep -c "ca-app-pub-$PUB")" -eq 4 ]
 
       - name: Sign AAB
         env:
@@ -67,7 +86,7 @@ jobs:
       - name: Upload Signed AAB
         uses: actions/upload-artifact@v7
         with:
-          name: total-10-release
+          name: ${{ inputs.real_ads && 'total-10-release-VRAIES-ANNONCES' || 'total-10-release' }}
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
