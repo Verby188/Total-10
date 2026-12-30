@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deviens testeur de Total 10</title>
+<meta name="description" content="Joue à Total 10 avant sa sortie : inscription au test sur Android.">
+<style>
+  :root{--bg:#0f1220;--panel:#1a1f35;--text:#f2f4fb;--muted:#9aa3c7;--gold:#f4c542}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  .wrap{max-width:520px;margin:0 auto;padding:1.6rem 1.1rem 3rem}
+  header{text-align:center;margin-bottom:1.4rem}
+  header img{width:84px;height:84px;border-radius:20px}
+  h1{color:var(--gold);font-size:1.5rem;margin:.6rem 0 .3rem;line-height:1.25}
+  header p{margin:0;color:var(--muted)}
+  .step{background:var(--panel);border-radius:.9rem;padding:1.1rem 1.2rem;margin:.9rem 0}
+  h2{font-size:1.08rem;margin:0 0 .35rem}
+  .step p{margin:.3rem 0 .8rem;font-size:.95rem}
+  .btn{display:block;text-align:center;background:var(--gold);color:#1a1200;font-weight:700;padding:.85rem 1rem;border-radius:.7rem;text-decoration:none}
+  .btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .note{font-size:.88rem;color:var(--muted)}
+  .note a{color:var(--gold)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="">
+    <h1 data-en="Become a Total 10 tester">Deviens testeur de Total 10</h1>
+    <p data-en="Play our new card game before its release.">Joue à notre nouveau jeu de cartes avant sa sortie.</p>
+  </header>
+
+  <div id="closed" class="step" hidden>
+    <h2 data-en="Sign-ups are closed">Les inscriptions sont fermées</h2>
+    <p data-en="Thank you for your interest in Total 10!">Merci de ton intérêt pour Total 10 !</p>
+  </div>
+
+  <main id="steps">
+    <p class="note" data-en="You need an Android phone. Use the same Google account as on the Play Store for all three steps.">Il te faut un téléphone Android. Utilise le compte Google de ton Play Store pour les trois étapes.</p>
+
+    <section class="step">
+      <h2 data-en="1. Join the group">1. Rejoins le groupe</h2>
+      <p data-en="Sign in if asked, then tap “Join group”. Then come back to this page.">Connecte-toi si on te le demande, puis touche « Rejoindre le groupe ». Reviens ensuite sur cette page.</p>
+      <a class="btn" target="_blank" rel="noopener" href="https://groups.google.com/g/testeurs-total-10" data-en="Join the group">Rejoindre le groupe</a>
+    </section>
+
+    <section class="step">
+      <h2 data-en="2. Accept the test">2. Accepte le test</h2>
+      <p data-en="Tap “Become a tester”. If the page says the app is not available, wait a few minutes and check your Google account.">Touche « Devenir testeur ». Si la page dit que l'appli n'est pas disponible, attends quelques minutes et vérifie ton compte Google.</p>
+      <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/apps/testing/com.verby188.total10" data-en="Become a tester">Devenir testeur</a>
+    </section>
+
+    <section class="step">
+      <h2 data-en="3. Install the game">3. Installe le jeu</h2>
+      <p data-en="Please keep the game installed and stay in the test for at least 14 days: it helps us a lot.">Garde le jeu installé et reste inscrit au moins 14 jours : cela nous aide beaucoup.</p>
+      <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.verby188.total10" data-en="Install Total 10">Installer Total 10</a>
+    </section>
+
+    <p class="note" data-en="For players aged 13 and over. Your address is only used to manage the test, and you can leave the group at any time.">Réservé aux joueurs de 13 ans et plus. Ton adresse sert uniquement à gérer le test, et tu peux quitter le groupe à tout moment.</p>
+  </main>
+  <p class="note"><a href="privacy-policy.html" data-en="Privacy policy (in French)">Politique de confidentialité</a></p>
+</div>
+<script>
+if (!/^fr/i.test(navigator.language || 'fr')) {
+  document.documentElement.lang = 'en';
+  document.title = 'Become a Total 10 tester';
+  document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
+}
+// testeurs.json : "ouvert": false ferme les inscriptions, ici et dans le bouton de 5 Rois.
+fetch('testeurs.json', { cache: 'no-store' }).then(r => r.json()).then(s => {
+  if (s.ouvert === false) {
+    document.getElementById('steps').hidden = true;
+    document.getElementById('closed').hidden = false;
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>
